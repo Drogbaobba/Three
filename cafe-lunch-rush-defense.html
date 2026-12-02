@@ -1368,6 +1368,15 @@
       let toastTimer = null;
       let lastFrameTime = 0;
 
+      function trackArcadeEvent(key) {
+        if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+        fetch('https://api.counterapi.dev/v1/drogbaobba-minigame-arcade/' + key + '/up', {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-store',
+        }).catch(() => {});
+      }
+
       function formatWon(n) {
         return Math.round(n).toLocaleString('ko-KR') + '원';
       }
@@ -1996,6 +2005,7 @@
         resRating.textContent = `${state.rating} / ${state.maxRating}`;
 
         if (victory) {
+          trackArcadeEvent('clear-cafe');
           AudioSys.playVictory();
           const grade = state.rating === 10 ? 'S+ 만점 셰프' : state.rating >= 7 ? 'A급 인기 카페' : 'B급 생존 성공';
           resBadge.textContent = `🎉 [${currentStage.shortLabel}] 13:00 점심 영업 완료! (${grade})`;
@@ -2601,6 +2611,7 @@
       document.getElementById('btn-start-game').addEventListener('click', () => {
         AudioSys.ensure();
         AudioSys.playWaveStart();
+        trackArcadeEvent('play-cafe');
         startOverlay.classList.add('hidden');
         state = createFreshState();
         state.started = true;
@@ -2642,6 +2653,7 @@
 
       function restartGame() {
         AudioSys.ensure();
+        trackArcadeEvent('play-cafe');
         pauseOverlay.classList.add('hidden');
         resultOverlay.classList.add('hidden');
         startOverlay.classList.add('hidden');

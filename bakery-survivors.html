@@ -2484,8 +2484,18 @@ window.BakeryGame.Engine = (function () {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  function trackArcadeEvent(key) {
+    if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+    fetch('https://api.counterapi.dev/v1/drogbaobba-minigame-arcade/' + key + '/up', {
+      method: 'GET',
+      mode: 'cors',
+      cache: 'no-store',
+    }).catch(() => {});
+  }
+
   function startRun(heroId) {
     state = createInitialState(heroId);
+    trackArcadeEvent('play-bakery');
     Audio.ensureContext();
     Audio.startBgm();
     lastTime = performance.now();
@@ -2656,6 +2666,7 @@ window.BakeryGame.Engine = (function () {
     if (!state.victoryTriggered && !state.endless && state.time >= DATA.VICTORY_TIME) {
       state.victoryTriggered = true;
       state.paused = true;
+      trackArcadeEvent('clear-bakery');
       Audio.playVictory();
       saveRecord();
       uiCallbacks.onVictory(getHudSnapshot());
