@@ -789,10 +789,10 @@
         <div class="guide-panel">
           <h3>👥 점심 손님 (5웨이브)</h3>
           <ul class="guide-list">
-            <li><strong>👨‍💼 일반 직장인</strong>: 기본 체력·속도 (+4,500원)</li>
-            <li><strong>🏃 급한 대리님</strong>: 체력 낮음, 매우 빠른 돌파 (+5,000원)</li>
-            <li><strong>👔 부장님(단체주문)</strong>: 높은 체력·느린 속도 (+18,000원)</li>
-            <li><strong>😤 까다로운 손님</strong>: 고체력 · 놓치면 <strong>평점 -2</strong>! (+9,000원)</li>
+            <li><strong>👨‍💼 일반 직장인</strong>: 기본 체력·속도 (+1,800원)</li>
+            <li><strong>🏃 급한 대리님</strong>: 체력 낮음, 매우 빠른 돌파 (+2,200원)</li>
+            <li><strong>👔 부장님(단체주문)</strong>: 높은 체력·느린 속도 (+7,500원)</li>
+            <li><strong>😤 까다로운 손님</strong>: 고체력 · 놓치면 <strong>평점 -2</strong>! (+4,000원)</li>
           </ul>
         </div>
       </div>
@@ -986,7 +986,7 @@
 
       const TOWER_ORDER = ['espresso', 'icemaker', 'blender', 'showcase'];
 
-      // 4 Customer (Enemy) Types
+      // 4 Customer (Enemy) Types (Rebalanced economy for tighter strategic defense!)
       const ENEMY_DEFS = {
         worker: {
           id: 'worker',
@@ -994,7 +994,7 @@
           emoji: '👨‍💼',
           hp: 65,
           speed: 58,
-          reward: 4500,
+          reward: 1800,
           ratingDmg: 1,
           size: 28,
           ringColor: '#60A5FA',
@@ -1005,7 +1005,7 @@
           emoji: '🏃',
           hp: 42,
           speed: 102,
-          reward: 5000,
+          reward: 2200,
           ratingDmg: 1,
           size: 26,
           ringColor: '#F59E0B',
@@ -1016,7 +1016,7 @@
           emoji: '👔',
           hp: 340,
           speed: 36,
-          reward: 18000,
+          reward: 7500,
           ratingDmg: 1,
           size: 38,
           ringColor: '#8B5CF6',
@@ -1027,7 +1027,7 @@
           emoji: '😤',
           hp: 190,
           speed: 52,
-          reward: 9000,
+          reward: 4000,
           ratingDmg: 2,
           size: 31,
           ringColor: '#EF4444',
@@ -1061,7 +1061,7 @@
               timeLabel: '11:30 오픈',
               title: '☕ [1호점] 11:30 점심 오픈!',
               sub: '출출한 직장인들이 카페로 들어오기 시작합니다.',
-              clearBonus: 6000,
+              clearBonus: 3500,
               spawns: [
                 { type: 'worker', count: 8, interval: 1.15 },
                 { type: 'fast', count: 3, interval: 0.95, delay: 1.0 },
@@ -1071,7 +1071,7 @@
               timeLabel: '11:50 얼리런치',
               title: '🏃 [1호점] 11:50 얼리 점심 러시!',
               sub: '급한 대리님들과 첫 단체주문 부장님이 등장합니다!',
-              clearBonus: 9000,
+              clearBonus: 5000,
               spawns: [
                 { type: 'worker', count: 8, interval: 0.95 },
                 { type: 'fast', count: 6, interval: 0.72, delay: 0.8 },
@@ -1083,7 +1083,7 @@
               timeLabel: '12:00 피크타임',
               title: '😤 [1호점] 12:00 점심 피크타임!',
               sub: '까다로운 손님 등장! 놓치면 가게 평점이 2점 깎입니다!',
-              clearBonus: 12000,
+              clearBonus: 6500,
               spawns: [
                 { type: 'worker', count: 10, interval: 0.72 },
                 { type: 'picky', count: 3, interval: 1.5, delay: 0.8 },
@@ -1095,7 +1095,7 @@
               timeLabel: '12:30 단체주문',
               title: '👔 [1호점] 12:30 부장님 단체주문 러시!',
               sub: '팀 단체 주문 폭주! 블렌더 광역기와 제빙기 둔화가 활약합니다.',
-              clearBonus: 15000,
+              clearBonus: 8000,
               spawns: [
                 { type: 'boss', count: 2, interval: 2.2 },
                 { type: 'worker', count: 12, interval: 0.55, delay: 0.6 },
@@ -1108,7 +1108,7 @@
               timeLabel: '12:50 라스트오더',
               title: '🔥 [1호점] 12:50 최종 라스트 오더!',
               sub: '마지막 대러시입니다! 13:00 마감까지 버텨내세요!',
-              clearBonus: 20000,
+              clearBonus: 10000,
               spawns: [
                 { type: 'fast', count: 10, interval: 0.46 },
                 { type: 'picky', count: 6, interval: 1.05, delay: 0.6 },
@@ -1144,7 +1144,7 @@
               timeLabel: '11:30 오피스오픈',
               title: '🏢 [2호점] 11:30 강남 오피스 오픈!',
               sub: '1호점보다 더 빠르게 몰려옵니다! 대리님들을 조심하세요.',
-              clearBonus: 7500,
+              clearBonus: 4500,
               spawns: [
                 { type: 'worker', count: 9, interval: 0.95 },
                 { type: 'fast', count: 5, interval: 0.78, delay: 0.8 },
@@ -1155,7 +1155,7 @@
               timeLabel: '11:45 팀별러시',
               title: '⚡ [2호점] 11:45 점심 팀별 러시!',
               sub: '부장님과 까다로운 손님이 2단계부터 함께 등장합니다!',
-              clearBonus: 10500,
+              clearBonus: 6000,
               spawns: [
                 { type: 'worker', count: 9, interval: 0.8 },
                 { type: 'fast', count: 8, interval: 0.62, delay: 0.7 },
@@ -1167,7 +1167,7 @@
               timeLabel: '12:00 강남피크',
               title: '😤 [2호점] 12:00 강남역 피크타임!',
               sub: '까다로운 손님 다수 출현! 제빙기+디저트 버프 조합을 추천합니다.',
-              clearBonus: 14000,
+              clearBonus: 7500,
               spawns: [
                 { type: 'fast', count: 10, interval: 0.52 },
                 { type: 'picky', count: 5, interval: 1.15, delay: 0.6 },
@@ -1179,7 +1179,7 @@
               timeLabel: '12:25 임원단체주문',
               title: '👔 [2호점] 12:25 임원진 단체주문 폭주!',
               sub: '초고체력 부장님 부대 진입! 블렌더 업그레이드로 일소하세요!',
-              clearBonus: 18000,
+              clearBonus: 9500,
               spawns: [
                 { type: 'boss', count: 3, interval: 1.9 },
                 { type: 'picky', count: 6, interval: 1.0, delay: 0.6 },
@@ -1192,7 +1192,7 @@
               timeLabel: '12:50 강남마감폭발',
               title: '🔥 [2호점] 12:50 강남 최후의 라스트 오더!',
               sub: '전 유형 총공세! 2호점 13:00 마감 신화를 완성하세요!',
-              clearBonus: 25000,
+              clearBonus: 12000,
               spawns: [
                 { type: 'fast', count: 14, interval: 0.4 },
                 { type: 'picky', count: 8, interval: 0.9, delay: 0.5 },
@@ -1738,7 +1738,7 @@
           AudioSys.playDingDong();
           spawnParticles(enemy.x, enemy.y, '#FFF8EE', 8, 65);
           spawnParticles(enemy.x, enemy.y, '#2E9E76', 6, 52);
-          spawnFloatText(enemy.x, enemy.y - 22, `+${formatWon(enemy.reward)}`, '#15803D', enemy.reward >= 9000);
+          spawnFloatText(enemy.x, enemy.y - 22, `+${formatWon(enemy.reward)}`, '#15803D', enemy.reward >= 4000);
           updateHud();
           renderTowerBar();
           if (state.selectedTower) updateTowerPopupContent();
