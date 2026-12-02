@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>압박 면접 살아남기 👔</title>
+  <style>
+    :root {
+      --bg-room: #1E293B;
+      --bg-wall: #293548;
+      --desk: #334155;
+      --panel: #F8FAFC;
+      --paper: #FFFDF9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #1E293B;
+      --accent-blue: #2563EB;
+      --accent-red: #DC2626;
+      --accent-green: #16A34A;
+      --accent-amber: #D97706;
+      --accent-purple: #7C3AED;
+      --stamp-red: #D92626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #334155 0%, #1E293B 55%, #0F172A 100%);
+      color: var(--ink);
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Red damage screen edge vignette flash */
+    .damage-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+      transition: box-shadow 0.08s ease;
+    }
+    .damage-flash.hit {
+      box-shadow: inset 0 0 85px 20px rgba(220, 38, 38, 0.72);
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      18% { transform: translate(-8px, 4px); }
+      36% { transform: translate(8px, -4px); }
+      54% { transform: translate(-6px, -3px); }
+      72% { transform: translate(6px, 3px); }
+      88% { transform: translate(-3px, 1px); }
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 12px;
+      gap: 10px;
+      position: relative;
+    }
+
+    .app-shell.shaking {
+      animation: screenShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* ==================== TOP BAR ==================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(248, 250, 252, 0.96);
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.45);
+      flex-shrink: 0;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .round-badge {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .pile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #E2E8F0;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .turn-pill {
+      background: #FEF3C7;
+      border-color: #B45309;
+      color: #92400E;
+    }
+
+    .icon-btn {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+      font-family: inherit;
+    }
+    .icon-btn:hover { background: #F1F5F9; }
+    .icon-btn:active { transform: translateY(2px); box-shadow: none; }
+
+    /* ==================== CENTER BATTLE STAGE ==================== */
+    .battle-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 45%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 48px, transparent 48px 96px),
+        linear-gradient(180deg, #3B495E 0%, #2B3648 64%, #475569 64%, #334155 100%);
+      border: 3px solid #0F172A;
+      border-radius: 22px;
+      box-shadow: inset 0 10px 32px rgba(0, 0, 0, 0.28), 0 6px 0 rgba(15, 23, 42, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+      overflow: hidden;
+    }
+
+    /* Subtle office whiteboard decoration */
+    .office-label {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: rgba(226, 232, 240, 0.55);
+      border: 1.5px solid rgba(226, 232, 240, 0.25);
+      border-radius: 8px;
+      padding: 2px 8px;
+    }
+
+    .interviewer-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(560px, 100%);
+      z-index: 2;
+    }
+
+    /* Intent Bubble */
+    .intent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 2.5px solid #991B1B;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13.5px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.4);
+      animation: floatGentle 2.2s ease-in-out infinite;
+    }
+
+    .intent-chip.defend {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: #1D4ED8;
+    }
+
+    .intent-chip.heavy {
+      background: #FFF1F2;
+      color: #BE123C;
+      border-color: #BE123C;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      position: relative;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 18px;
+      font-size: clamp(13.5px, 2.2vw, 16px);
+      font-weight: 800;
+      line-height: 1.4;
+      text-align: center;
+      max-width: 480px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: var(--paper);
+      border-right: 2.5px solid var(--border);
+      border-bottom: 2.5px solid var(--border);
+    }
+
+    .speech-bubble.pop {
+      animation: bubblePop 0.28s ease;
+    }
+
+    @keyframes bubblePop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* Interviewer Avatar & Status */
+    .avatar-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .interviewer-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 100%);
+      border: 3.5px solid #0F172A;
+      box-shadow: 0 6px 0 #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .interviewer-avatar.hurt {
+      animation: avatarHit 0.26s ease;
+      filter: brightness(1.35);
+    }
+
+    .interviewer-avatar.attacking {
+      animation: avatarLunge 0.34s ease;
+    }
+
+    @keyframes avatarHit {
+      0% { transform: translateX(0); }
+      30% { transform: translateX(-10px) rotate(-6deg); }
+      65% { transform: translateX(8px) rotate(4deg); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes avatarLunge {
+      0% { transform: scale(1) translateY(0); }
+      45% { transform: scale(1.14) translateY(12px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .interviewer-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .interviewer-name {
+      color: #F8FAFC;
+      font-size: 16px;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .status-tag {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #0F172A;
+    }
+    .status-tag.weak {
+      background: #DDD6FE;
+      color: #5B21B6;
+    }
+    .status-tag.block {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    /* Doubt Gauge (Enemy HP) */
+    .doubt-bar-wrap {
+      width: min(340px, 86vw);
+      margin-top: 2px;
+    }
+
+    .gauge-outer {
+      position: relative;
+      height: 24px;
+      background: #0F172A;
+      border: 2.5px solid #0F172A;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-fill.doubt {
+      background: linear-gradient(90deg, #EF4444 0%, #F97316 100%);
+    }
+
+    .gauge-fill.mental {
+      background: linear-gradient(90deg, #16A34A 0%, #22C55E 100%);
+    }
+    .gauge-fill.mental.low {
+      background: linear-gradient(90deg, #DC2626 0%, #F59E0B 100%);
+    }
+
+    .gauge-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Floating Combat Numbers */
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      overflow: hidden;
+    }
+
+    .float-num {
+      position: absolute;
+      font-size: 24px;
+      font-weight: 900;
+      text-shadow: 0 2px 0 #0F172A, 0 0 8px rgba(15, 23, 42, 0.45);
+      animation: floatUp 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+    }
+
+    /* Red PASS Stamp Overlay */
+    .stamp-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .stamp-overlay.hidden { display: none; }
+
+    .pass-stamp {
+      border: 7px solid var(--stamp-red);
+      color: var(--stamp-red);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 18px;
+      padding: 12px 32px;
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 900;
+      letter-spacing: 6px;
+      transform: rotate(-11deg);
+      box-shadow: 0 0 0 4px rgba(217, 38, 38, 0.25), 0 12px 30px rgba(0, 0, 0, 0.35);
+      animation: stampSlam 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.4) rotate(-22deg); }
+      65% { opacity: 1; transform: scale(0.92) rotate(-10deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-11deg); }
+    }
+
+    /* ==================== BOTTOM PLAYER & HAND AREA ==================== */
+    .player-panel {
+      background: rgba(248, 250, 252, 0.97);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 14px 12px;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .player-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .player-vitals {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+      flex-wrap: wrap;
+    }
+
+    .mental-wrap {
+      flex: 1;
+      min-width: 150px;
+      max-width: 260px;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 12px;
+      border: 2.5px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .stat-badge.block {
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+
+    .stat-badge.energy {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .stat-badge.bonus-energy {
+      background: #EDE9FE;
+      color: #6D28D9;
+      font-size: 12px;
+    }
+
+    .btn-end-turn {
+      background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      border: 2.5px solid #0F172A;
+      border-radius: 14px;
+      padding: 9px 20px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0F172A;
+      transition: transform 0.1s ease, filter 0.12s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-end-turn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+    .btn-end-turn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0F172A; }
+    .btn-end-turn:disabled {
+      background: #94A3B8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Hand Cards */
+    .hand-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 10px;
+      min-height: 158px;
+      padding: 6px 2px 4px;
+      overflow-x: auto;
+    }
+
+    .battle-card {
+      position: relative;
+      flex: 0 0 156px;
+      background: var(--paper);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.35);
+      transition: transform 0.16s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.16s ease, opacity 0.15s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .battle-card:hover:not(.disabled) {
+      transform: translateY(-12px) scale(1.05);
+      box-shadow: 0 14px 22px rgba(15, 23, 42, 0.32), 0 0 0 3px #F59E0B;
+      z-index: 10;
+    }
+
+    .battle-card.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .battle-card.type-attack { border-top: 6px solid #DC2626; }
+    .battle-card.type-defense { border-top: 6px solid #2563EB; }
+    .battle-card.type-skill { border-top: 6px solid #7C3AED; }
+    .battle-card.type-heal { border-top: 6px solid #16A34A; }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .card-cost {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #F59E0B;
+      color: #0F172A;
+      border: 2.5px solid #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .battle-card.disabled .card-cost {
+      background: #CBD5E1;
+      color: #64748B;
+    }
+
+    .card-type-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      background: #F1F5F9;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+
+    .card-emoji {
+      font-size: 28px;
+      text-align: center;
+      margin: 1px 0;
+    }
+
+    .card-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .card-desc {
+      font-size: 11.8px;
+      line-height: 1.38;
+      color: #334155;
+      text-align: center;
+      margin-top: auto;
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 5px 5px;
+    }
+
+    .card-exhaust {
+      font-size: 10px;
+      font-weight: 900;
+      color: #B45309;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ==================== MODALS / OVERLAYS ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal-box {
+      margin: auto;
+      width: min(620px, 95vw);
+      background: var(--paper);
+      border: 3.5px solid #0F172A;
+      border-radius: 24px;
+      padding: 24px 26px;
+      box-shadow: 0 9px 0 #0F172A, 0 24px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .modal-badge.reward { background: #16A34A; }
+    .modal-badge.sms { background: #475569; }
+    .modal-badge.pass { background: #DC2626; }
+
+    .modal-title {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .modal-sub {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .intro-rules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .rule-box {
+      background: #F1F5F9;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 10px 11px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #334155;
+    }
+    .rule-box strong {
+      display: block;
+      font-size: 13px;
+      color: #0F172A;
+      margin-bottom: 3px;
+    }
+
+    .reward-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .reward-cards .battle-card {
+      flex: unset;
+      width: 100%;
+      min-height: 170px;
+    }
+
+    /* Rejection SMS Box (Game Over) */
+    .sms-box {
+      background: #F1F5F9;
+      border: 2.5px solid #94A3B8;
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-align: left;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1E293B;
+    }
+    .sms-header {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #64748B;
+      border-bottom: 1.5px dashed #CBD5E1;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Final Pass Certificate */
+    .pass-cert {
+      position: relative;
+      background: #FFFBEB;
+      border: 3px double #B45309;
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+    }
+
+    .cert-stamp {
+      display: inline-block;
+      border: 4px solid var(--stamp-red);
+      color: var(--stamp-red);
+      border-radius: 10px;
+      padding: 4px 16px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      transform: rotate(-7deg);
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .cert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cert-stat {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+    .cert-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .cert-stat strong {
+      font-size: 18px;
+      color: var(--accent-blue);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+      color: #FFFFFF;
+      border: 2.5px solid #0F172A;
+      border-radius: 14px;
+      padding: 12px 28px;
+      font-size: 16.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #475569;
+      font-family: inherit;
+    }
+    .btn-primary:hover { filter: brightness(1.15); transform: translateY(-2px); }
+    .btn-primary:active { transform: translateY(2px); box-shadow: none; }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border);
+      font-family: inherit;
+    }
+    .btn-secondary:active { transform: translateY(2px); box-shadow: none; }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== RESPONSIVE MOBILE ==================== */
+    @media (max-width: 720px) {
+      .app-shell { padding: 6px; gap: 7px; }
+      .top-bar { padding: 6px 10px; border-radius: 13px; }
+      .round-badge { font-size: 12px; padding: 4px 9px; }
+      .pile-pill { font-size: 11.5px; padding: 3px 8px; }
+      .icon-btn { font-size: 12px; padding: 4px 8px; }
+
+      .battle-stage { padding: 10px; border-radius: 16px; }
+      .office-label { display: none; }
+      .interviewer-avatar { width: 76px; height: 76px; font-size: 42px; border-radius: 20px; }
+      .speech-bubble { font-size: 13px; padding: 8px 12px; min-height: 40px; }
+      .intent-chip { font-size: 12px; padding: 4px 11px; }
+
+      .player-panel { padding: 8px 9px 10px; border-radius: 16px; gap: 7px; }
+      .stat-badge { font-size: 12px; padding: 4px 8px; }
+      .btn-end-turn { padding: 7px 14px; font-size: 13.5px; }
+
+      .hand-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        min-height: unset;
+        overflow-x: visible;
+        padding: 2px 0;
+      }
+
+      .battle-card {
+        flex: unset;
+        width: 100%;
+        padding: 7px 8px;
+        border-radius: 13px;
+        gap: 3px;
+      }
+      .battle-card:hover:not(.disabled) {
+        transform: translateY(-4px) scale(1.02);
+      }
+      .card-emoji { font-size: 22px; }
+      .card-name { font-size: 12.5px; }
+      .card-desc { font-size: 10.8px; padding: 4px; }
+      .card-cost { width: 24px; height: 24px; font-size: 12px; }
+
+      .intro-rules { grid-template-columns: 1fr; }
+      .reward-cards { grid-template-columns: 1fr; }
+      .cert-stats { grid-template-columns: 1fr; }
+      .modal-box { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="damage-flash" class="damage-flash"></div>
+  <div id="float-layer" class="float-layer"></div>
+
+  <div id="app-shell" class="app-shell">
+    <!-- Top Status Bar -->
+    <header class="top-bar">
+      <div class="top-group">
+        <div id="hud-round" class="round-badge">1차 실무 면접 (1/3)</div>
+        <div class="pile-pill turn-pill">⏱ 턴 <span id="hud-turn">1</span></div>
+      </div>
+      <div class="top-group">
+        <div class="pile-pill">🃏 덱 <span id="hud-draw">0</span></div>
+        <div class="pile-pill">🗂 버림 <span id="hud-discard">0</span></div>
+        <button id="btn-mute" class="icon-btn" title="효과음 켜기/끄기">🔊</button>
+        <button id="btn-home" class="icon-btn" title="홈 화면으로">🏠</button>
+      </div>
+    </header>
+
+    <!-- Center Interview Room Battle Stage -->
+    <main class="battle-stage" id="battle-stage">
+      <div class="office-label">MEETING ROOM A · PRESSURE INTERVIEW</div>
+
+      <div class="interviewer-zone">
+        <!-- Next Action Intent -->
+        <div id="intent-chip" class="intent-chip">💢 8 데미지 압박 질문 예정</div>
+
+        <!-- Pressure Question Speech Bubble -->
+        <div id="speech-bubble" class="speech-bubble">
+          "자, 자기소개 1분 안에 핵심만 말씀해 보시죠."
+        </div>
+
+        <!-- Interviewer Avatar -->
+        <div class="avatar-wrap">
+          <div id="interviewer-avatar" class="interviewer-avatar">🧐</div>
+          <div class="interviewer-name-row">
+            <span id="interviewer-name" class="interviewer-name">깐깐한 김 대리</span>
+            <span id="enemy-block-tag" class="status-tag block hidden">🛡️ 0</span>
+            <span id="enemy-weak-tag" class="status-tag weak hidden">📉 약화 -25%</span>
+          </div>
+        </div>
+
+        <!-- Interviewer Doubt Gauge (HP) -->
+        <div class="doubt-bar-wrap">
+          <div class="gauge-outer">
+            <div id="enemy-hp-fill" class="gauge-fill doubt"></div>
+            <div id="enemy-hp-text" class="gauge-text">의심 게이지 35 / 35</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Red PASS Stamp Slam -->
+      <div id="stamp-overlay" class="stamp-overlay hidden">
+        <div id="pass-stamp-text" class="pass-stamp">합격</div>
+      </div>
+    </main>
+
+    <!-- Bottom Player Stats & Card Hand -->
+    <section class="player-panel">
+      <div class="player-stats-row">
+        <div class="player-vitals">
+          <div class="mental-wrap">
+            <div class="gauge-outer">
+              <div id="player-hp-fill" class="gauge-fill mental"></div>
+              <div id="player-hp-text" class="gauge-text">😰 멘탈 50 / 50</div>
+            </div>
+          </div>
+          <div class="stat-badge block">🛡️ 포커페이스 <span id="hud-block">0</span></div>
+          <div class="stat-badge energy">💬 말빨 <span id="hud-energy">3 / 3</span></div>
+          <div id="hud-next-energy" class="stat-badge bonus-energy hidden">✨ 다음 턴 말빨 +1</div>
+        </div>
+
+        <button id="btn-end-turn" class="btn-end-turn">턴 종료 ⏭</button>
+      </div>
+
+      <div id="hand-row" class="hand-row"></div>
+    </section>
+  </div>
+
+  <!-- Start Screen Overlay -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal-box">
+      <div class="modal-badge">👔 TURN-BASED DECKBUILDER</div>
+      <h1 class="modal-title">압박 면접 살아남기</h1>
+      <p class="modal-sub">
+        면접관의 날카로운 압박 질문을 <strong>포커페이스(방어)</strong>로 버티고,<br />
+        <strong>설득 카드</strong>로 면접관의 의심 게이지를 0으로 만들어 최종 합격 도장을 받아내세요!
+      </p>
+
+      <div class="intro-rules">
+        <div class="rule-box">
+          <strong>💬 말빨 & 카드 드로우</strong>
+          매 턴 카드 4장을 뽑고 말빨(3)을 사용해 공격·방어·특수 카드를 냅니다.
+        </div>
+        <div class="rule-box">
+          <strong>🔮 면접관 행동 예고</strong>
+          머리 위 예고(압박 공격/방어)를 보고 방어할지 설득할지 전략을 세우세요.
+        </div>
+        <div class="rule-box">
+          <strong>💮 3단계 면접 & 덱 강화</strong>
+          실무→임원→대표이사 면접을 통과할 때마다 멘탈 회복 + 고급 카드 1장을 획득합니다.
+        </div>
+      </div>
+
+      <button id="btn-enter" class="btn-primary">🚪 면접장 입장하기</button>
+    </div>
+  </div>
+
+  <!-- Round Clear Reward Modal -->
+  <div id="reward-overlay" class="overlay hidden">
+    <div class="modal-box">
+      <div class="modal-badge reward">💮 면접 통과!</div>
+      <h2 id="reward-title" class="modal-title">1차 실무 면접 합격!</h2>
+      <p class="modal-sub">
+        안도의 한숨을 쉬며 <strong>멘탈 +15 회복</strong>했습니다.<br />
+        다음 면접을 위해 내 덱에 추가할 카드 <strong>1장</strong>을 선택하세요!
+      </p>
+      <div id="reward-cards" class="reward-cards"></div>
+      <button id="btn-skip-reward" class="btn-secondary" style="font-size:13px; padding:8px 16px;">카드 추가 없이 다음 면접으로 ⏭</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal (Rejection SMS) -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal-box" style="width:min(480px,94vw);">
+      <div class="modal-badge sms">📩 문자 메시지 도착</div>
+      <h2 class="modal-title">멘탈이 무너졌습니다...</h2>
+      <div class="sms-box">
+        <div class="sms-header">
+          <span>[채용 결과 안내]</span>
+          <span id="sms-stage-label">1차 실무 면접</span>
+        </div>
+        안녕하세요, 지원자님.<br />
+        <strong>귀하의 뛰어난 역량에도 불구하고, 안타깝게도 이번 채용에서는 함께하기 어렵게 되었습니다.</strong><br />
+        향후 더 좋은 인연으로 다시 만나 뵙기를 진심으로 기원합니다.
+      </div>
+      <div class="btn-row">
+        <button id="btn-retry" class="btn-primary">🔥 다시 면접 보기</button>
+        <button id="btn-go-home" class="btn-secondary">🏠 홈 화면</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Victory Modal -->
+  <div id="victory-overlay" class="overlay hidden">
+    <div class="modal-box" style="width:min(500px,94vw);">
+      <div class="modal-badge pass">🎉 최종 결과 통지서</div>
+      <h2 class="modal-title">축하합니다! 최종 합격!</h2>
+      <div class="pass-cert">
+        <div class="cert-stamp">최종 합격</div>
+        <p style="font-size:13.5px; color:#78350F; line-height:1.5;">
+          모든 압박 면접을 완벽한 포커페이스와 논리로 돌파했습니다.<br />
+          <strong>월요일 오전 9시 정시 출근을 환영합니다! ☕</strong>
+        </p>
+        <div class="cert-stats">
+          <div class="cert-stat">
+            <span>총 진행 턴 수</span>
+            <strong id="vic-turns">0턴</strong>
+          </div>
+          <div class="cert-stat">
+            <span>남은 멘탈</span>
+            <strong id="vic-hp">50 / 50</strong>
+          </div>
+          <div class="cert-stat">
+            <span>최종 덱 카드</span>
+            <strong id="vic-deck">12장</strong>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-vic-retry" class="btn-primary">👔 새 면접 도전하기</button>
+        <button id="btn-vic-home" class="btn-secondary">🏠 홈 화면</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. CARD LIBRARY (EXACT 8 CARDS FROM SPEC)
+      // ============================================================
+      const CARDS = {
+        passion: {
+          id: 'passion',
+          name: '열정 어필',
+          cost: 1,
+          type: 'attack',
+          typeLabel: '설득',
+          emoji: '🔥',
+          desc: '면접관의 의심을 7 감소시킵니다.',
+          damage: 7,
+        },
+        pokerface: {
+          id: 'pokerface',
+          name: '눈치 보기',
+          cost: 1,
+          type: 'defense',
+          typeLabel: '방어',
+          emoji: '😐',
+          desc: '포커페이스(방어도)를 6 얻습니다.',
+          block: 6,
+        },
+        deflect: {
+          id: 'deflect',
+          name: '동문서답',
+          cost: 1,
+          type: 'skill',
+          typeLabel: '스킬',
+          emoji: '🌀',
+          desc: '포커페이스 4 획득 + 카드 1장 추가 드로우.',
+          block: 4,
+          draw: 1,
+        },
+        portfolio: {
+          id: 'portfolio',
+          name: '포트폴리오 제시',
+          cost: 2,
+          type: 'attack',
+          typeLabel: '강력 설득',
+          emoji: '📊',
+          desc: '면접관의 의심을 15 감소시킵니다.',
+          damage: 15,
+        },
+        sipwater: {
+          id: 'sipwater',
+          name: '물 한 모금',
+          cost: 0,
+          type: 'heal',
+          typeLabel: '회복',
+          emoji: '☕',
+          desc: '멘탈 4 회복 + 포커페이스 3 획득.',
+          heal: 4,
+          block: 3,
+          exhaust: true,
+        },
+        overtime: {
+          id: 'overtime',
+          name: '야근 가능 어필',
+          cost: 1,
+          type: 'attack',
+          typeLabel: '과감 설득',
+          emoji: '🌙',
+          desc: '면접관 의심 12 감소, 대신 내 멘탈 3 감소.',
+          damage: 12,
+          selfDamage: 3,
+        },
+        praise: {
+          id: 'praise',
+          name: '칭찬 릴레이',
+          cost: 1,
+          type: 'skill',
+          typeLabel: '전략',
+          emoji: '👏',
+          desc: '면접관 의심 5 감소 + 다음 턴 말빨 +1.',
+          damage: 5,
+          nextEnergy: 1,
+        },
+        pivot: {
+          id: 'pivot',
+          name: '화제 전환',
+          cost: 2,
+          type: 'defense',
+          typeLabel: '방어/약화',
+          emoji: '🎭',
+          desc: '포커페이스 12 획득 + 면접관 약화(다음 공격 -25%).',
+          block: 12,
+          applyWeak: true,
+        },
+      };
+
+      const STARTER_DECK_IDS = [
+        'passion', 'passion', 'passion', 'passion',
+        'pokerface', 'pokerface', 'pokerface',
+        'deflect', 'portfolio', 'sipwater',
+      ];
+
+      // High-value reward pool containing all advanced/tactical cards
+      const REWARD_POOL_IDS = [
+        'portfolio', 'deflect', 'sipwater', 'overtime', 'praise', 'pivot',
+      ];
+
+      // ============================================================
+      // 2. STAGES (3 INTERVIEW ROUNDS) & PRESSURE QUESTIONS
+      // ============================================================
+      const SHARED_QUESTIONS = [
+        '공백기 동안 정확히 뭐 하셨죠?',
+        '우리 회사에 지원한 진짜 이유가 뭡니까?',
+        '주말 출근도 가능하시죠?',
+        '다른 지원자보다 나은 점이 뭔가요?',
+        '연봉은 희망보다 낮을 수 있습니다.',
+        '이전 직장은 왜 그만두신 거죠?',
+        '그 프로젝트, 본인이 혼자 다 한 건 아니잖아요?',
+        '스트레스 받으면 주로 어떻게 버티나요?',
+      ];
+
+      const STAGES = [
+        {
+          roundLabel: '1차 실무 면접 (1/3)',
+          shortName: '1차 실무 면접',
+          name: '깐깐한 김 대리',
+          avatar: '🧐',
+          maxHp: 35,
+          openingLine: '이력서 쭉 봤는데요… 실무 경험이 생각보다 얕은 것 같네요?',
+          defeatLine: '흠… 실무 감각이 꽤 괜찮으시네요. 1차 합격입니다.',
+          attackLines: [
+            '공백기 동안 정확히 뭐 하셨죠?',
+            '이 포트폴리오, 진짜 본인이 구현한 거 맞나요?',
+            '다른 지원자보다 나은 점이 뭔가요?',
+            '기술 스택이 저희 팀이랑 조금 다른데요?',
+          ],
+          defendLines: [
+            '(안경을 치켜올리며 이력서를 꼼꼼히 재검토한다)',
+            '잠깐만요, 여기 경력 기간이 안 맞는데 확인 좀 하죠.',
+          ],
+          pattern: [
+            { kind: 'attack', value: 8, label: '압박 질문 예정' },
+            { kind: 'defend', value: 6, label: '서류 재검토 (방어)' },
+            { kind: 'attack', value: 10, label: '꼬리 질문 예정' },
+            { kind: 'attack', value: 8, label: '실무 압박 예정' },
+          ],
+        },
+        {
+          roundLabel: '2차 임원 면접 (2/3)',
+          shortName: '2차 임원 면접',
+          name: '꼰대 박 부장',
+          avatar: '👔',
+          maxHp: 55,
+          openingLine: '요즘 친구들은 워라밸만 찾던데, 자네는 각오가 되어 있나?',
+          defeatLine: '허허, 눈빛이 살아있구만! 최종 면접에서 봅시다.',
+          attackLines: [
+            '주말 출근도 가능하시죠?',
+            '우리 회사에 지원한 진짜 이유가 뭡니까?',
+            '연봉은 희망보다 낮을 수 있습니다.',
+            '팀 회식도 업무의 연장선인데, 빠지진 않겠지?',
+            '야근이 잦은 부서인데 버틸 자신 있습니까?',
+          ],
+          defendLines: [
+            '(팔짱을 끼고 말없이 지원자를 노려본다)',
+            '음… 그래서 결론이 뭡니까? 좀 더 지켜보죠.',
+          ],
+          pattern: [
+            { kind: 'attack', value: 11, label: '압박 질문 예정' },
+            { kind: 'attack', value: 12, label: '강한 압박 질문 예정' },
+            { kind: 'defend', value: 8, label: '팔짱 방어 태세' },
+            { kind: 'attack', value: 15, label: '🔥 폭풍 압박 예정', heavy: true },
+          ],
+        },
+        {
+          roundLabel: '최종 임원 면접 (3/3)',
+          shortName: '최종 면접',
+          name: '포커페이스 대표이사',
+          avatar: '🕶️',
+          maxHp: 80,
+          openingLine: '마지막 관문입니다. 우리가 당신을 뽑아야 할 단 하나의 이유를 증명해 보시죠.',
+          defeatLine: '훌륭합니다. 오늘부터 우리 회사의 핵심 인재로 모시겠습니다.',
+          attackLines: [
+            '우리 회사에 지원한 진짜 이유가 뭡니까?',
+            '다른 지원자보다 나은 점이 뭔가요?',
+            '연봉은 희망보다 낮을 수 있습니다.',
+            '당신이 입사해서 3개월 안에 어떤 매출을 낼 수 있죠?',
+            '마지막으로 하고 싶은 말? 10초 드리겠습니다.',
+          ],
+          defendLines: [
+            '(무표정으로 고개만 끄덕이며 메모를 적는다)',
+            '흥미롭군요. 하지만 아직 확신이 들진 않습니다.',
+          ],
+          pattern: [
+            { kind: 'attack', value: 13, label: '날카로운 질문 예정' },
+            { kind: 'defend', value: 10, label: '철벽 포커페이스' },
+            { kind: 'attack', value: 15, label: '핵심 검증 압박 예정' },
+            { kind: 'attack', value: 18, label: '🔥 최종 압박 질문 예정', heavy: true },
+          ],
+        },
+      ];
+
+      // ============================================================
+      // 3. WEB AUDIO SYNTHESIZER (SFX)
+      // ============================================================
+      const AudioSys = (function () {
+        let ctx = null;
+        let muted = false;
+
+        function ensure() {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, dur, type, vol, endFreq, delay) {
+          if (muted) return;
+          const ac = ensure();
+          if (!ac) return;
+          const t0 = ac.currentTime + (delay || 0);
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        }
+
+        return {
+          ensure,
+          toggleMute() {
+            muted = !muted;
+            return muted;
+          },
+          playCard() {
+            tone(480, 0.07, 'triangle', 0.07, 740);
+          },
+          playAttack() {
+            tone(260, 0.09, 'sawtooth', 0.065, 110);
+            tone(520, 0.08, 'triangle', 0.07, 780, 0.03);
+          },
+          playBlock() {
+            tone(587.33, 0.1, 'sine', 0.075, 880);
+            tone(880, 0.12, 'triangle', 0.055, null, 0.05);
+          },
+          playHeal() {
+            tone(523.25, 0.1, 'sine', 0.07, 659.25);
+            tone(659.25, 0.14, 'sine', 0.075, 1046.5, 0.07);
+          },
+          playDamage() {
+            tone(160, 0.18, 'sawtooth', 0.11, 55);
+            tone(110, 0.22, 'square', 0.07, 45, 0.03);
+          },
+          playBlockedHit() {
+            tone(320, 0.09, 'triangle', 0.08, 480);
+            tone(640, 0.12, 'sine', 0.07, 520, 0.04);
+          },
+          playStamp() {
+            tone(130, 0.18, 'square', 0.12, 48);
+            tone(90, 0.24, 'triangle', 0.14, 36, 0.02);
+            tone(659.25, 0.16, 'triangle', 0.08, 880, 0.16);
+          },
+          playVictory() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+              tone(n, 0.22, 'triangle', 0.095, null, i * 0.1);
+            });
+          },
+          playGameOver() {
+            [392, 349.23, 311.13, 261.63].forEach((n, i) => {
+              tone(n, 0.26, 'sine', 0.085, n * 0.94, i * 0.16);
+            });
+          },
+        };
+      })();
+
+      // ============================================================
+      // 4. DOM REFERENCES & GAME STATE
+      // ============================================================
+      const appShell = document.getElementById('app-shell');
+      const damageFlash = document.getElementById('damage-flash');
+      const floatLayer = document.getElementById('float-layer');
+
+      const hudRound = document.getElementById('hud-round');
+      const hudTurn = document.getElementById('hud-turn');
+      const hudDraw = document.getElementById('hud-draw');
+      const hudDiscard = document.getElementById('hud-discard');
+      const btnMute = document.getElementById('btn-mute');
+      const btnHome = document.getElementById('btn-home');
+
+      const intentChip = document.getElementById('intent-chip');
+      const speechBubble = document.getElementById('speech-bubble');
+      const interviewerAvatar = document.getElementById('interviewer-avatar');
+      const interviewerName = document.getElementById('interviewer-name');
+      const enemyBlockTag = document.getElementById('enemy-block-tag');
+      const enemyWeakTag = document.getElementById('enemy-weak-tag');
+      const enemyHpFill = document.getElementById('enemy-hp-fill');
+      const enemyHpText = document.getElementById('enemy-hp-text');
+      const stampOverlay = document.getElementById('stamp-overlay');
+      const passStampText = document.getElementById('pass-stamp-text');
+
+      const playerHpFill = document.getElementById('player-hp-fill');
+      const playerHpText = document.getElementById('player-hp-text');
+      const hudBlock = document.getElementById('hud-block');
+      const hudEnergy = document.getElementById('hud-energy');
+      const hudNextEnergy = document.getElementById('hud-next-energy');
+      const btnEndTurn = document.getElementById('btn-end-turn');
+      const handRow = document.getElementById('hand-row');
+
+      const startOverlay = document.getElementById('start-overlay');
+      const rewardOverlay = document.getElementById('reward-overlay');
+      const rewardTitle = document.getElementById('reward-title');
+      const rewardCardsEl = document.getElementById('reward-cards');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const smsStageLabel = document.getElementById('sms-stage-label');
+      const victoryOverlay = document.getElementById('victory-overlay');
+      const vicTurns = document.getElementById('vic-turns');
+      const vicHp = document.getElementById('vic-hp');
+      const vicDeck = document.getElementById('vic-deck');
+
+      let state = null;
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function spawnFloatNear(el, text, color) {
+        const rect = el.getBoundingClientRect();
+        const div = document.createElement('div');
+        div.className = 'float-num';
+        div.textContent = text;
+        div.style.color = color;
+        div.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 40) + 'px';
+        div.style.top = (rect.top + rect.height * 0.35) + 'px';
+        floatLayer.appendChild(div);
+        setTimeout(() => div.remove(), 920);
+      }
+
+      function triggerScreenHit() {
+        appShell.classList.remove('shaking');
+        void appShell.offsetWidth;
+        appShell.classList.add('shaking');
+        damageFlash.classList.add('hit');
+        setTimeout(() => damageFlash.classList.remove('hit'), 260);
+      }
+
+      function setSpeech(text) {
+        speechBubble.textContent = `"${text}"`;
+        speechBubble.classList.remove('pop');
+        void speechBubble.offsetWidth;
+        speechBubble.classList.add('pop');
+      }
+
+      // ============================================================
+      // 5. CORE TURN-BASED COMBAT ENGINE
+      // ============================================================
+      function startNewGame() {
+        AudioSys.ensure();
+        startOverlay.classList.add('hidden');
+        rewardOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        stampOverlay.classList.add('hidden');
+
+        state = {
+          stageIdx: 0,
+          totalTurns: 0,
+          playerHp: 50,
+          playerMaxHp: 50,
+          playerBlock: 0,
+          energy: 3,
+          maxEnergy: 3,
+          nextTurnEnergyBonus: 0,
+          masterDeck: STARTER_DECK_IDS.slice(),
+          drawPile: [],
+          hand: [],
+          discardPile: [],
+          enemyHp: 35,
+          enemyMaxHp: 35,
+          enemyBlock: 0,
+          enemyWeak: false,
+          enemyPatternIdx: 0,
+          enemyIntent: null,
+          busy: false,
+          ended: false,
+        };
+
+        startStage(0);
+      }
+
+      function startStage(idx) {
+        state.stageIdx = idx;
+        const stg = STAGES[idx];
+        state.enemyHp = stg.maxHp;
+        state.enemyMaxHp = stg.maxHp;
+        state.enemyBlock = 0;
+        state.enemyWeak = false;
+        state.enemyPatternIdx = 0;
+        state.playerBlock = 0;
+        state.nextTurnEnergyBonus = 0;
+        state.drawPile = shuffle(state.masterDeck);
+        state.hand = [];
+        state.discardPile = [];
+        state.busy = false;
+
+        stampOverlay.classList.add('hidden');
+        setSpeech(stg.openingLine);
+        beginPlayerTurn();
+      }
+
+      function chooseNextIntent() {
+        const stg = STAGES[state.stageIdx];
+        const move = stg.pattern[state.enemyPatternIdx % stg.pattern.length];
+        state.enemyPatternIdx++;
+        state.enemyIntent = { ...move };
+      }
+
+      function beginPlayerTurn() {
+        if (state.ended) return;
+        state.totalTurns++;
+        state.playerBlock = 0; // Block resets at start of player turn
+        state.energy = state.maxEnergy + state.nextTurnEnergyBonus;
+        state.nextTurnEnergyBonus = 0;
+
+        chooseNextIntent();
+        drawCards(4);
+        state.busy = false;
+        renderAll();
+      }
+
+      function drawCards(count) {
+        for (let i = 0; i < count; i++) {
+          if (state.drawPile.length === 0) {
+            if (state.discardPile.length === 0) break;
+            state.drawPile = shuffle(state.discardPile);
+            state.discardPile = [];
+          }
+          const cardId = state.drawPile.pop();
+          if (cardId) state.hand.push(cardId);
+        }
+      }
+
+      function getEffectiveEnemyDamage() {
+        if (!state.enemyIntent || state.enemyIntent.kind !== 'attack') return 0;
+        const raw = state.enemyIntent.value;
+        return state.enemyWeak ? Math.floor(raw * 0.75) : raw;
+      }
+
+      function playCard(handIndex) {
+        if (!state || state.busy || state.ended) return;
+        const cardId = state.hand[handIndex];
+        const card = CARDS[cardId];
+        if (!card || state.energy < card.cost) return;
+
+        AudioSys.ensure();
+        state.energy -= card.cost;
+        state.hand.splice(handIndex, 1);
+
+        // Exhaust vs Discard
+        if (!card.exhaust) {
+          state.discardPile.push(cardId);
+        }
+
+        // Apply Card Effects
+        if (card.damage) {
+          let dmg = card.damage;
+          if (state.enemyBlock > 0) {
+            const absorbed = Math.min(state.enemyBlock, dmg);
+            state.enemyBlock -= absorbed;
+            dmg -= absorbed;
+          }
+          state.enemyHp = Math.max(0, state.enemyHp - dmg);
+          AudioSys.playAttack();
+
+          interviewerAvatar.classList.remove('hurt');
+          void interviewerAvatar.offsetWidth;
+          interviewerAvatar.classList.add('hurt');
+
+          spawnFloatNear(
+            interviewerAvatar,
+            dmg > 0 ? `-${dmg} 의심` : '🛡️ 방어됨',
+            dmg > 0 ? '#F97316' : '#60A5FA'
+          );
+        }
+
+        if (card.block) {
+          state.playerBlock += card.block;
+          if (!card.damage) AudioSys.playBlock();
+          spawnFloatNear(hudBlock, `+${card.block} 포커페이스`, '#3B82F6');
+        }
+
+        if (card.heal) {
+          const prev = state.playerHp;
+          state.playerHp = Math.min(state.playerMaxHp, state.playerHp + card.heal);
+          const actual = state.playerHp - prev;
+          AudioSys.playHeal();
+          spawnFloatNear(playerHpFill, `+${actual || card.heal} 멘탈`, '#22C55E');
+        }
+
+        if (card.selfDamage) {
+          state.playerHp = Math.max(0, state.playerHp - card.selfDamage);
+          spawnFloatNear(playerHpFill, `-${card.selfDamage} 멘탈`, '#EF4444');
+          triggerScreenHit();
+        }
+
+        if (card.nextEnergy) {
+          state.nextTurnEnergyBonus += card.nextEnergy;
+          spawnFloatNear(hudEnergy, `다음 턴 말빨 +${card.nextEnergy}`, '#A855F7');
+        }
+
+        if (card.applyWeak) {
+          state.enemyWeak = true;
+          spawnFloatNear(interviewerAvatar, '📉 약화 (-25%)', '#C084FC');
+        }
+
+        if (card.draw) {
+          drawCards(card.draw);
+          AudioSys.playCard();
+        }
+
+        renderAll();
+
+        // Check self-KO first (e.g., overtime card at <= 3 HP)
+        if (state.playerHp <= 0) {
+          triggerGameOver();
+          return;
+        }
+
+        // Check Interviewer Persuaded (Stage Clear!)
+        if (state.enemyHp <= 0) {
+          handleStageClear();
+        }
+      }
+
+      function endPlayerTurn() {
+        if (!state || state.busy || state.ended) return;
+        AudioSys.ensure();
+        state.busy = true;
+
+        // Discard remaining hand
+        while (state.hand.length > 0) {
+          state.discardPile.push(state.hand.pop());
+        }
+        renderAll();
+
+        // Interviewer acts after short readable beat
+        setTimeout(() => {
+          if (!state || state.ended) return;
+          performEnemyTurn();
+        }, 420);
+      }
+
+      function performEnemyTurn() {
+        const stg = STAGES[state.stageIdx];
+        const intent = state.enemyIntent;
+        state.enemyBlock = 0; // Reset enemy block before their new turn
+
+        if (intent.kind === 'attack') {
+          const dmg = getEffectiveEnemyDamage();
+          // Clear weak after enemy attacks
+          state.enemyWeak = false;
+
+          // Random realistic pressure question
+          const pool = stg.attackLines.concat(SHARED_QUESTIONS);
+          const line = pool[Math.floor(Math.random() * pool.length)];
+          setSpeech(line);
+
+          interviewerAvatar.classList.remove('attacking');
+          void interviewerAvatar.offsetWidth;
+          interviewerAvatar.classList.add('attacking');
+
+          const blocked = Math.min(state.playerBlock, dmg);
+          state.playerBlock -= blocked;
+          const hpLoss = dmg - blocked;
+
+          if (hpLoss > 0) {
+            state.playerHp = Math.max(0, state.playerHp - hpLoss);
+            AudioSys.playDamage();
+            triggerScreenHit();
+            spawnFloatNear(playerHpFill, `-${hpLoss} 멘탈!`, '#EF4444');
+          } else {
+            AudioSys.playBlockedHit();
+            spawnFloatNear(hudBlock, '🛡️ 완벽 방어!', '#38BDF8');
+          }
+        } else if (intent.kind === 'defend') {
+          state.enemyBlock += intent.value;
+          const line = stg.defendLines[Math.floor(Math.random() * stg.defendLines.length)];
+          setSpeech(line);
+          AudioSys.playBlock();
+          spawnFloatNear(interviewerAvatar, `+${intent.value} 방어 태세`, '#60A5FA');
+        }
+
+        renderAll();
+
+        if (state.playerHp <= 0) {
+          setTimeout(() => {
+            if (state && !state.ended) triggerGameOver();
+          }, 420);
+          return;
+        }
+
+        // Next player turn
+        setTimeout(() => {
+          if (state && !state.ended) beginPlayerTurn();
+        }, 720);
+      }
+
+      function handleStageClear() {
+        state.busy = true;
+        const stg = STAGES[state.stageIdx];
+        setSpeech(stg.defeatLine);
+        floatLayer.innerHTML = '';
+
+        // Slam red PASS stamp!
+        passStampText.textContent = state.stageIdx === STAGES.length - 1 ? '최종 합격' : '합격';
+        stampOverlay.classList.remove('hidden');
+        AudioSys.playStamp();
+        appShell.classList.remove('shaking');
+        void appShell.offsetWidth;
+        appShell.classList.add('shaking');
+
+        setTimeout(() => {
+          if (!state || state.ended) return;
+          if (state.stageIdx >= STAGES.length - 1) {
+            triggerFinalVictory();
+          } else {
+            openRewardModal();
+          }
+        }, 1250);
+      }
+
+      function openRewardModal() {
+        const stg = STAGES[state.stageIdx];
+        // Heal 15 Mental HP between rounds
+        state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 15);
+        renderAll();
+
+        rewardTitle.textContent = `${stg.shortName} 합격!`;
+        rewardCardsEl.innerHTML = '';
+
+        // Pick 3 distinct reward cards
+        const picks = shuffle(REWARD_POOL_IDS).slice(0, 3);
+        picks.forEach((cid) => {
+          const cardEl = buildCardElement(CARDS[cid], false);
+          cardEl.addEventListener('click', () => {
+            AudioSys.playCard();
+            state.masterDeck.push(cid);
+            rewardOverlay.classList.add('hidden');
+            startStage(state.stageIdx + 1);
+          });
+          rewardCardsEl.appendChild(cardEl);
+        });
+
+        rewardOverlay.classList.remove('hidden');
+      }
+
+      function triggerGameOver() {
+        state.ended = true;
+        state.busy = true;
+        AudioSys.playGameOver();
+        smsStageLabel.textContent = STAGES[state.stageIdx].shortName;
+        gameoverOverlay.classList.remove('hidden');
+      }
+
+      function triggerFinalVictory() {
+        state.ended = true;
+        state.busy = true;
+        AudioSys.playVictory();
+        vicTurns.textContent = `${state.totalTurns}턴`;
+        vicHp.textContent = `${state.playerHp} / ${state.playerMaxHp}`;
+        vicDeck.textContent = `${state.masterDeck.length}장`;
+        victoryOverlay.classList.remove('hidden');
+      }
+
+      function goHome() {
+        AudioSys.ensure();
+        AudioSys.playCard();
+        rewardOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        stampOverlay.classList.add('hidden');
+        if (state) state.ended = true;
+        startOverlay.classList.remove('hidden');
+      }
+
+      // ============================================================
+      // 6. UI RENDERING
+      // ============================================================
+      function buildCardElement(card, disabled) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `battle-card type-${card.type}` + (disabled ? ' disabled' : '');
+        btn.innerHTML = `
+          <div class="card-top">
+            <span class="card-cost">${card.cost}</span>
+            <span class="card-type-tag">${card.typeLabel}</span>
+          </div>
+          <div class="card-emoji">${card.emoji}</div>
+          <div class="card-name">${card.name}</div>
+          <div class="card-desc">
+            ${card.desc}
+            ${card.exhaust ? '<span class="card-exhaust">※ 1회용 소멸</span>' : ''}
+          </div>
+        `;
+        return btn;
+      }
+
+      function renderAll() {
+        if (!state) return;
+        const stg = STAGES[state.stageIdx];
+
+        // Top Bar
+        hudRound.textContent = stg.roundLabel;
+        hudTurn.textContent = state.totalTurns;
+        hudDraw.textContent = state.drawPile.length;
+        hudDiscard.textContent = state.discardPile.length;
+
+        // Interviewer Area
+        interviewerAvatar.textContent = stg.avatar;
+        interviewerName.textContent = stg.name;
+
+        const ePct = Math.max(0, (state.enemyHp / state.enemyMaxHp) * 100);
+        enemyHpFill.style.width = ePct + '%';
+        enemyHpText.textContent = `의심 게이지 ${state.enemyHp} / ${state.enemyMaxHp}`;
+
+        enemyBlockTag.classList.toggle('hidden', state.enemyBlock <= 0);
+        enemyBlockTag.textContent = `🛡️ 방어 ${state.enemyBlock}`;
+        enemyWeakTag.classList.toggle('hidden', !state.enemyWeak);
+
+        // Intent Display
+        if (state.enemyIntent) {
+          const it = state.enemyIntent;
+          if (it.kind === 'attack') {
+            const eff = getEffectiveEnemyDamage();
+            intentChip.className = 'intent-chip' + (it.heavy ? ' heavy' : '');
+            if (state.enemyWeak) {
+              intentChip.textContent = `💢 ${it.value}→${eff} 데미지 ${it.label} (약화)`;
+            } else {
+              intentChip.textContent = `💢 ${eff} 데미지 ${it.label}`;
+            }
+          } else {
+            intentChip.className = 'intent-chip defend';
+            intentChip.textContent = `🛡️ ${it.value} ${it.label}`;
+          }
+        }
+
+        // Player Vitals
+        const pPct = Math.max(0, (state.playerHp / state.playerMaxHp) * 100);
+        playerHpFill.style.width = pPct + '%';
+        playerHpFill.classList.toggle('low', pPct <= 30);
+        playerHpText.textContent = `😰 멘탈 ${state.playerHp} / ${state.playerMaxHp}`;
+
+        hudBlock.textContent = state.playerBlock;
+        hudEnergy.textContent = `${state.energy} / ${state.maxEnergy}`;
+        hudNextEnergy.classList.toggle('hidden', state.nextTurnEnergyBonus <= 0);
+        hudNextEnergy.textContent = `✨ 다음 턴 말빨 +${state.nextTurnEnergyBonus}`;
+
+        btnEndTurn.disabled = state.busy || state.ended;
+
+        // Hand Cards
+        handRow.innerHTML = '';
+        state.hand.forEach((cid, idx) => {
+          const card = CARDS[cid];
+          const cantUse = state.busy || state.ended || state.energy < card.cost;
+          const el = buildCardElement(card, cantUse);
+          if (!cantUse) {
+            el.addEventListener('click', () => playCard(idx));
+          }
+          handRow.appendChild(el);
+        });
+      }
+
+      // ============================================================
+      // 7. EVENT LISTENERS
+      // ============================================================
+      document.getElementById('btn-enter').addEventListener('click', startNewGame);
+      document.getElementById('btn-retry').addEventListener('click', startNewGame);
+      document.getElementById('btn-vic-retry').addEventListener('click', startNewGame);
+      document.getElementById('btn-go-home').addEventListener('click', goHome);
+      document.getElementById('btn-vic-home').addEventListener('click', goHome);
+      btnHome.addEventListener('click', goHome);
+
+      document.getElementById('btn-skip-reward').addEventListener('click', () => {
+        AudioSys.playCard();
+        rewardOverlay.classList.add('hidden');
+        startStage(state.stageIdx + 1);
+      });
+
+      btnEndTurn.addEventListener('click', endPlayerTurn);
+
+      btnMute.addEventListener('click', () => {
+        const m = AudioSys.toggleMute();
+        btnMute.textContent = m ? '🔇' : '🔊';
+      });
+
+      // Keyboard shortcuts: 1-4 play cards, Space/Enter end turn
+      window.addEventListener('keydown', (e) => {
+        if (!state || state.busy || state.ended) return;
+        if (!startOverlay.classList.contains('hidden')) return;
+        if (!rewardOverlay.classList.contains('hidden')) return;
+        if (['1', '2', '3', '4', '5'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < state.hand.length) playCard(idx);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          endPlayerTurn();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>카페 점심 러시 디펜스 ☕</title>
+  <style>
+    :root {
+      --espresso: #3E2723;
+      --mocha: #5D4037;
+      --caramel: #A1683A;
+      --latte: #D7B49E;
+      --cream: #FFF8EE;
+      --beige: #F5E6D3;
+      --warm-card: #FFFDF8;
+      --mint: #2E9E76;
+      --amber: #F59E0B;
+      --berry: #E04F5F;
+      --ice: #38BDF8;
+      --shadow: 0 4px 0 rgba(62, 39, 35, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #EBD5BE;
+      background-image: radial-gradient(circle at 20% 20%, #F7EBDC 0%, #E6CCB2 100%);
+      color: var(--espresso);
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 10px;
+      gap: 8px;
+    }
+
+    /* ==================== TOP HUD ==================== */
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--cream);
+      border: 3px solid var(--espresso);
+      border-radius: 16px;
+      padding: 7px 12px;
+      box-shadow: 0 4px 0 rgba(62, 39, 35, 0.25);
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--espresso);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .hud-pill.wave-pill {
+      background: #FFF0D6;
+    }
+
+    .hud-pill.money-pill {
+      background: #ECFAF3;
+      color: #1A6B4E;
+    }
+
+    .hud-pill.rating-pill {
+      background: #FFF0F1;
+      color: #C83244;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #FFFFFF;
+      color: var(--espresso);
+      border: 2.5px solid var(--espresso);
+      border-radius: 11px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--espresso);
+      transition: transform 0.08s ease, background 0.12s ease;
+      font-family: inherit;
+    }
+
+    .hud-btn:hover { background: #FFF4E4; }
+    .hud-btn:active { transform: translateY(2px); box-shadow: none; }
+    .hud-btn.active {
+      background: var(--amber);
+      color: #3E2723;
+    }
+    .hud-btn.wave-go {
+      background: linear-gradient(180deg, #43B88C 0%, #2E9E76 100%);
+      color: #FFFFFF;
+      padding: 5px 13px;
+      animation: pulseBtn 1.5s ease-in-out infinite;
+    }
+    .hud-btn.wave-go:disabled {
+      background: #D7CCC8;
+      color: #795548;
+      animation: none;
+      cursor: default;
+      opacity: 0.8;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* ==================== GAME STAGE ==================== */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #C9A98A;
+      border: 3.5px solid var(--espresso);
+      border-radius: 20px;
+      box-shadow: inset 0 0 24px rgba(62, 39, 35, 0.2), 0 5px 0 rgba(62, 39, 35, 0.25);
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    #game-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(62, 39, 35, 0.28);
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Banner toast inside stage */
+    .wave-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(62, 39, 35, 0.92);
+      color: var(--cream);
+      border: 2.5px solid var(--amber);
+      border-radius: 16px;
+      padding: 8px 20px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 12;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .wave-toast.hidden {
+      opacity: 0;
+      transform: translate(-50%, -10px);
+      pointer-events: none;
+    }
+    .wave-toast-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #FFD166;
+    }
+    .wave-toast-sub {
+      font-size: 12px;
+      color: #F5E6D3;
+      margin-top: 2px;
+    }
+
+    /* Selected Tower Floating Inspector Popup */
+    .tower-popup {
+      position: absolute;
+      z-index: 15;
+      width: 252px;
+      background: rgba(255, 253, 248, 0.97);
+      border: 3px solid var(--espresso);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 5px 0 var(--espresso), 0 12px 26px rgba(62, 39, 35, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tower-popup.hidden { display: none; }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .popup-title {
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .popup-lv {
+      font-size: 11px;
+      background: var(--espresso);
+      color: #FFF8EE;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .popup-close {
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--mocha);
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .popup-stats {
+      font-size: 12px;
+      color: var(--mocha);
+      background: #F8EFE4;
+      border-radius: 10px;
+      padding: 6px 8px;
+      line-height: 1.45;
+    }
+    .popup-buff-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #B45309;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+    .popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .popup-btn {
+      border: 2.5px solid var(--espresso);
+      border-radius: 10px;
+      padding: 6px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 2px 0 var(--espresso);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+    }
+    .popup-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+    .popup-btn.upgrade {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .popup-btn.upgrade:disabled {
+      background: #E5E7EB;
+      color: #6B7280;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .popup-btn.sell {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    /* Mobile placement hint bar */
+    .place-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(62, 39, 35, 0.9);
+      color: #FFF8EE;
+      border: 2px solid #FFD166;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 11;
+      white-space: nowrap;
+    }
+    .place-banner.hidden { display: none; }
+    .place-cancel {
+      background: #E04F5F;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ==================== BOTTOM TOWER BAR ==================== */
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tower-card {
+      position: relative;
+      background: var(--warm-card);
+      border: 3px solid var(--espresso);
+      border-radius: 16px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 4px 0 rgba(62, 39, 35, 0.28);
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .tower-card:hover:not(.cant-afford) {
+      transform: translateY(-2px);
+      background: #FFF6E9;
+    }
+
+    .tower-card.selected {
+      background: #FFF0D4;
+      box-shadow: 0 4px 0 var(--espresso), 0 0 0 3px var(--amber);
+      transform: translateY(-3px);
+    }
+
+    .tower-card.cant-afford {
+      opacity: 0.62;
+    }
+
+    .tower-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      border: 2.5px solid var(--espresso);
+      background: var(--beige);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .tower-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tower-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tower-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--espresso);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tower-cost {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1A6B4E;
+      background: #E6F8EE;
+      border: 1.5px solid #2E9E76;
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .tower-card.cant-afford .tower-cost {
+      color: #B91C1C;
+      background: #FEE2E2;
+      border-color: #EF4444;
+    }
+
+    .tower-desc {
+      font-size: 11.2px;
+      color: var(--mocha);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .tower-hotkey {
+      position: absolute;
+      top: -8px;
+      left: 8px;
+      background: var(--espresso);
+      color: var(--cream);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    /* ==================== OVERLAYS / MODALS ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(46, 28, 22, 0.62);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal-box {
+      margin: auto;
+      width: min(640px, 95vw);
+      background: var(--cream);
+      border: 4px solid var(--espresso);
+      border-radius: 26px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 0 var(--espresso), 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: #FFD166;
+      color: var(--espresso);
+      border: 2.5px solid var(--espresso);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .badge-pill.danger { background: #E04F5F; color: #FFFFFF; }
+    .badge-pill.win { background: #2E9E76; color: #FFFFFF; }
+
+    .modal-title {
+      font-size: clamp(23px, 4vw, 31px);
+      font-weight: 900;
+      color: var(--espresso);
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 13.5px;
+      color: var(--mocha);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .guide-panel {
+      background: #FFFFFF;
+      border: 2.5px solid var(--espresso);
+      border-radius: 16px;
+      padding: 11px 13px;
+    }
+
+    .guide-panel h3 {
+      font-size: 13.5px;
+      margin-bottom: 7px;
+      color: var(--caramel);
+      border-bottom: 2px dashed #EBD5BE;
+      padding-bottom: 4px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--mocha);
+      line-height: 1.35;
+    }
+
+    .guide-list strong { color: var(--espresso); }
+
+    /* Stage Selector Cards on Start Screen */
+    .stage-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .stage-card {
+      background: #FFFFFF;
+      border: 3px solid var(--espresso);
+      border-radius: 16px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      box-shadow: 0 3px 0 rgba(62, 39, 35, 0.25);
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .stage-card:hover { transform: translateY(-2px); background: #FFF8EE; }
+
+    .stage-card.selected {
+      background: #FFF0D4;
+      box-shadow: 0 4px 0 var(--espresso), 0 0 0 3px var(--amber);
+      transform: translateY(-2px);
+    }
+
+    .stage-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .stage-card-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--espresso);
+    }
+
+    .stage-diff {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid var(--espresso);
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .stage-diff.hard {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .stage-card-desc {
+      font-size: 11.5px;
+      color: var(--mocha);
+      line-height: 1.35;
+    }
+
+    .btn-next {
+      background: linear-gradient(180deg, #43B88C 0%, #2E9E76 100%);
+      color: #FFFFFF;
+      border: 3px solid var(--espresso);
+      border-radius: 16px;
+      padding: 12px 24px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--espresso);
+      font-family: inherit;
+    }
+    .btn-next:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    .btn-next:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--espresso); }
+    .btn-next.hidden { display: none; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .result-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--espresso);
+      border-radius: 14px;
+      padding: 10px 8px;
+    }
+    .result-card span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--mocha);
+      margin-bottom: 3px;
+    }
+    .result-card strong {
+      font-size: 19px;
+      color: var(--caramel);
+    }
+
+    .btn-main {
+      background: linear-gradient(180deg, #C8834B 0%, #9E5E2D 100%);
+      color: #FFFFFF;
+      border: 3px solid var(--espresso);
+      border-radius: 16px;
+      padding: 12px 32px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--espresso);
+      transition: transform 0.1s ease, filter 0.12s ease;
+      font-family: inherit;
+    }
+    .btn-main:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    .btn-main:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--espresso); }
+
+    .btn-sub {
+      background: #FFFFFF;
+      color: var(--espresso);
+      border: 2.5px solid var(--espresso);
+      border-radius: 14px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--espresso);
+      font-family: inherit;
+    }
+    .btn-sub:active { transform: translateY(2px); box-shadow: none; }
+
+    .modal-btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== RESPONSIVE MOBILE ==================== */
+    @media (max-width: 760px) {
+      .app-shell { padding: 6px; gap: 6px; }
+      .top-hud { padding: 6px 8px; border-radius: 13px; }
+      .hud-pill { font-size: 12px; padding: 3px 7px; }
+      .hud-btn { font-size: 12px; padding: 4px 8px; }
+
+      .bottom-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .tower-card { padding: 6px 8px; gap: 7px; border-radius: 13px; }
+      .tower-icon { width: 36px; height: 36px; font-size: 20px; border-radius: 10px; }
+      .tower-name { font-size: 12.5px; }
+      .tower-cost { font-size: 11px; padding: 1px 6px; }
+      .tower-desc { font-size: 10.5px; }
+      .tower-hotkey { display: none; }
+
+      .guide-grid { grid-template-columns: 1fr; }
+      .stage-picker { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .modal-box { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <div class="hud-pill wave-pill">
+          <span>⏰</span>
+          <span id="hud-wave">11:30 오픈 · W1/5</span>
+        </div>
+        <div class="hud-pill money-pill">
+          <span>💰</span>
+          <span id="hud-money">30,000원</span>
+        </div>
+        <div class="hud-pill rating-pill">
+          <span>⭐</span>
+          <span id="hud-rating">10 / 10</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <button id="btn-wave" class="hud-btn wave-go">웨이브 시작 ▶</button>
+        <button id="btn-auto" class="hud-btn" title="웨이브 자동 진행">AUTO</button>
+        <button id="btn-speed" class="hud-btn" title="배속 전환">1x</button>
+        <button id="btn-mute" class="hud-btn" title="효과음 켜기/끄기">🔊</button>
+        <button id="btn-pause" class="hud-btn" title="일시정지">⏸</button>
+        <button id="btn-home" class="hud-btn" title="홈 화면으로">🏠</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage-wrap" id="stage-wrap">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="wave-toast" class="wave-toast hidden">
+        <div id="wave-toast-title" class="wave-toast-title"></div>
+        <div id="wave-toast-sub" class="wave-toast-sub"></div>
+      </div>
+
+      <div id="place-banner" class="place-banner hidden">
+        <span id="place-banner-text">빈 우드 타일을 클릭/터치해 배치하세요</span>
+        <button id="btn-cancel-place" class="place-cancel">취소</button>
+      </div>
+
+      <!-- Installed Tower Inspector Popup -->
+      <div id="tower-popup" class="tower-popup hidden">
+        <div class="popup-header">
+          <div class="popup-title">
+            <span id="pop-icon">☕</span>
+            <span id="pop-name">에스프레소</span>
+            <span id="pop-lv" class="popup-lv">Lv.1</span>
+          </div>
+          <button id="pop-close" class="popup-close" title="닫기">✕</button>
+        </div>
+        <div id="pop-stats" class="popup-stats"></div>
+        <div class="popup-actions">
+          <button id="pop-upgrade" class="popup-btn upgrade">
+            <span>⬆ 업그레이드</span>
+            <small id="pop-upgrade-cost">10,000원</small>
+          </button>
+          <button id="pop-sell" class="popup-btn sell">
+            <span>🗑 철거 환급</span>
+            <small id="pop-sell-refund">+5,600원</small>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Tower Selection Bar -->
+    <section class="bottom-bar" id="tower-bar"></section>
+  </div>
+
+  <!-- Start Screen Overlay -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal-box">
+      <div class="badge-pill">☕ 11:30 ~ 13:00 LUNCH RUSH</div>
+      <h1 class="modal-title">카페 점심 러시 디펜스</h1>
+      <p class="modal-sub">
+        점심시간 몰려오는 직장인 손님들에게 커피를 빠르게 서빙하세요!<br />
+        손님이 주문을 못 받고 <strong>컴플레인 출구</strong>에 도착하면 가게 평점이 깎입니다.
+      </p>
+
+      <div class="guide-grid">
+        <div class="guide-panel">
+          <h3>☕ 카페 장비 (타워 4종)</h3>
+          <ul class="guide-list">
+            <li><strong>☕ 에스프레소 머신</strong>: 저렴하고 빠른 단일 커피 연사</li>
+            <li><strong>🧊 제빙기</strong>: 얼음 타격 + 손님 이동속도 둔화(슬로우)</li>
+            <li><strong>🥤 블렌더</strong>: 느리지만 넓은 광역 스플래시(단체전 최강)</li>
+            <li><strong>🥐 디저트 쇼케이스</strong>: 주변 아군 타워 공격속도 버프 + 보조공격</li>
+          </ul>
+        </div>
+        <div class="guide-panel">
+          <h3>👥 점심 손님 (5웨이브)</h3>
+          <ul class="guide-list">
+            <li><strong>👨‍💼 일반 직장인</strong>: 기본 체력·속도 (+4,500원)</li>
+            <li><strong>🏃 급한 대리님</strong>: 체력 낮음, 매우 빠른 돌파 (+5,000원)</li>
+            <li><strong>👔 부장님(단체주문)</strong>: 높은 체력·느린 속도 (+18,000원)</li>
+            <li><strong>😤 까다로운 손님</strong>: 고체력 · 놓치면 <strong>평점 -2</strong>! (+9,000원)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stage-picker" id="stage-picker">
+        <button type="button" class="stage-card selected" data-stage="0">
+          <div class="stage-card-top">
+            <span class="stage-card-name">☕ 1호점 · 골목 카페</span>
+            <span class="stage-diff">보통 · 5단계</span>
+          </div>
+          <div class="stage-card-desc">지그재그 기본 동선 · 초기 자금 30,000원 · 점심 5웨이브</div>
+        </button>
+        <button type="button" class="stage-card" data-stage="1">
+          <div class="stage-card-top">
+            <span class="stage-card-name">🏢 2호점 · 강남 오피스점</span>
+            <span class="stage-diff hard">어려움 · 5단계</span>
+          </div>
+          <div class="stage-card-desc">신규 고속 스위치백 동선 · 손님 체력/속도 강화 · 초기 34,000원</div>
+        </button>
+      </div>
+
+      <button id="btn-start-game" class="btn-main">☕ 점심 영업 시작하기!</button>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-box" style="width:min(380px,92vw);">
+      <div class="badge-pill">☕ BREAK TIME</div>
+      <h2 class="modal-title">잠시 쉬어가는 중</h2>
+      <p class="modal-sub">커피 머신이 예열을 유지하고 있습니다.</p>
+      <div class="modal-btn-row">
+        <button id="btn-resume" class="btn-main">계속 영업 ▶</button>
+        <button id="btn-pause-restart" class="btn-sub">처음부터 ↻</button>
+        <button id="btn-pause-home" class="btn-sub">🏠 홈 화면</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Overlay (Game Over / Victory) -->
+  <div id="result-overlay" class="overlay hidden">
+    <div class="modal-box" style="width:min(480px,94vw);">
+      <div id="res-badge" class="badge-pill win">🎉 13:00 점심 영업 대성공!</div>
+      <h2 id="res-title" class="modal-title">전설의 바리스타 달성!</h2>
+      <p id="res-sub" class="modal-sub">점심시간 피크 러시를 완벽하게 막아냈습니다!</p>
+
+      <div class="result-grid">
+        <div class="result-card">
+          <span>총 누적 매출</span>
+          <strong id="res-revenue">0원</strong>
+        </div>
+        <div class="result-card">
+          <span>서빙 완료 손님</span>
+          <strong id="res-served">0명</strong>
+        </div>
+        <div class="result-card">
+          <span>최종 가게 평점</span>
+          <strong id="res-rating">10 / 10</strong>
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button id="btn-next-stage" class="btn-next hidden">🏢 2호점 (강남 오피스점) 도전 ▶</button>
+        <button id="btn-restart" class="btn-main">☕ 다시 영업하기</button>
+        <button id="btn-result-home" class="btn-sub">🏠 홈 화면</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. CONSTANTS & GAME DATA
+      // ============================================================
+      const COLS = 12;
+      const ROWS = 8;
+      const TILE = 64; // Logical canvas size: 768 x 512
+      const CANVAS_W = COLS * TILE;
+      const CANVAS_H = ROWS * TILE;
+
+      // Dynamic active stage geometry & waves (populated by loadStage)
+      let currentStageIndex = 0;
+      let currentStage = null;
+      let PATH_TILES = [];
+      let PATH_SET = new Set();
+      let WORLD_PATH = [];
+      let FULL_PATH = [];
+      let WAVES = [];
+
+      function buildStageGeometry(waypoints) {
+        const tiles = [];
+        const set = new Set();
+        for (let i = 0; i < waypoints.length; i++) {
+          const [c, r] = waypoints[i];
+          if (i === 0) {
+            tiles.push([c, r]);
+            set.add(`${c},${r}`);
+          } else {
+            const [pc, pr] = waypoints[i - 1];
+            const dc = Math.sign(c - pc);
+            const dr = Math.sign(r - pr);
+            let curC = pc;
+            let curR = pr;
+            while (curC !== c || curR !== r) {
+              curC += dc;
+              curR += dr;
+              tiles.push([curC, curR]);
+              set.add(`${curC},${curR}`);
+            }
+          }
+        }
+        const worldPath = tiles.map(([c, r]) => ({
+          x: c * TILE + TILE / 2,
+          y: r * TILE + TILE / 2,
+        }));
+        const startPt = { x: -16, y: worldPath[0].y };
+        const endPt = { x: CANVAS_W + 14, y: worldPath[worldPath.length - 1].y };
+        return { tiles, set, worldPath, fullPath: [startPt, ...worldPath, endPt] };
+      }
+
+      // 4 Tower Definitions (3 upgrade levels each)
+      const TOWER_DEFS = {
+        espresso: {
+          id: 'espresso',
+          hotkey: '1',
+          name: '에스프레소',
+          fullName: '에스프레소 머신',
+          icon: '☕',
+          cost: 8000,
+          shortDesc: '빠른 단일 커피 연사',
+          accent: '#8D5524',
+          projColor: '#5C3317',
+          levels: [
+            { dmg: 22, range: 145, rate: 1.85, upgradeCost: 9000 },
+            { dmg: 35, range: 162, rate: 2.25, upgradeCost: 14000 },
+            { dmg: 54, range: 180, rate: 2.75, upgradeCost: 0 },
+          ],
+        },
+        icemaker: {
+          id: 'icemaker',
+          hotkey: '2',
+          name: '제빙기',
+          fullName: '파워 제빙기',
+          icon: '🧊',
+          cost: 12000,
+          shortDesc: '얼음 타격 + 이동 둔화',
+          accent: '#0284C7',
+          projColor: '#7DD3FC',
+          levels: [
+            { dmg: 16, range: 142, rate: 1.15, slow: 0.35, slowDur: 2.1, upgradeCost: 12000 },
+            { dmg: 26, range: 158, rate: 1.38, slow: 0.44, slowDur: 2.5, upgradeCost: 18000 },
+            { dmg: 40, range: 175, rate: 1.62, slow: 0.52, slowDur: 3.0, upgradeCost: 0 },
+          ],
+        },
+        blender: {
+          id: 'blender',
+          hotkey: '3',
+          name: '블렌더',
+          fullName: '프라페 블렌더',
+          icon: '🥤',
+          cost: 18000,
+          shortDesc: '넓은 광역 스플래시',
+          accent: '#D9468F',
+          projColor: '#F472B6',
+          levels: [
+            { dmg: 42, range: 160, rate: 0.68, splash: 68, upgradeCost: 18000 },
+            { dmg: 68, range: 176, rate: 0.80, splash: 82, upgradeCost: 26000 },
+            { dmg: 105, range: 194, rate: 0.94, splash: 98, upgradeCost: 0 },
+          ],
+        },
+        showcase: {
+          id: 'showcase',
+          hotkey: '4',
+          name: '디저트진열',
+          fullName: '디저트 쇼케이스',
+          icon: '🥐',
+          cost: 15000,
+          shortDesc: '주변 타워 공속 버프',
+          accent: '#D97706',
+          projColor: '#FBBF24',
+          isSupport: true,
+          levels: [
+            { dmg: 10, range: 132, rate: 0.9, buffSpeed: 0.25, upgradeCost: 14000 },
+            { dmg: 16, range: 152, rate: 1.05, buffSpeed: 0.40, upgradeCost: 20000 },
+            { dmg: 24, range: 172, rate: 1.2, buffSpeed: 0.58, upgradeCost: 0 },
+          ],
+        },
+      };
+
+      const TOWER_ORDER = ['espresso', 'icemaker', 'blender', 'showcase'];
+
+      // 4 Customer (Enemy) Types
+      const ENEMY_DEFS = {
+        worker: {
+          id: 'worker',
+          name: '일반 직장인',
+          emoji: '👨‍💼',
+          hp: 65,
+          speed: 58,
+          reward: 4500,
+          ratingDmg: 1,
+          size: 28,
+          ringColor: '#60A5FA',
+        },
+        fast: {
+          id: 'fast',
+          name: '급한 대리님',
+          emoji: '🏃',
+          hp: 42,
+          speed: 102,
+          reward: 5000,
+          ratingDmg: 1,
+          size: 26,
+          ringColor: '#F59E0B',
+        },
+        boss: {
+          id: 'boss',
+          name: '부장님(단체주문)',
+          emoji: '👔',
+          hp: 340,
+          speed: 36,
+          reward: 18000,
+          ratingDmg: 1,
+          size: 38,
+          ringColor: '#8B5CF6',
+        },
+        picky: {
+          id: 'picky',
+          name: '까다로운 손님',
+          emoji: '😤',
+          hp: 190,
+          speed: 52,
+          reward: 9000,
+          ratingDmg: 2,
+          size: 31,
+          ringColor: '#EF4444',
+        },
+      };
+
+      // Stage 1 (골목 카페 · 보통) & Stage 2 (강남 오피스점 · 어려움), each 5 waves
+      const STAGES = [
+        {
+          id: 0,
+          shortLabel: '1호점',
+          name: '1호점 · 골목 카페',
+          startMoney: 30000,
+          hpMult: 1.0,
+          waveHpStep: 0.14,
+          speedMult: 1.0,
+          theme: {
+            floorA: '#F5E6D3',
+            floorB: '#EFE0CC',
+            roadTrim: '#6D4C41',
+            roadFill: '#DEC2A2',
+          },
+          waypoints: [
+            [0, 1], [3, 1],
+            [3, 6], [6, 6],
+            [6, 1], [9, 1],
+            [9, 5], [11, 5],
+          ],
+          waves: [
+            {
+              timeLabel: '11:30 오픈',
+              title: '☕ [1호점] 11:30 점심 오픈!',
+              sub: '출출한 직장인들이 카페로 들어오기 시작합니다.',
+              clearBonus: 6000,
+              spawns: [
+                { type: 'worker', count: 8, interval: 1.15 },
+                { type: 'fast', count: 3, interval: 0.95, delay: 1.0 },
+              ],
+            },
+            {
+              timeLabel: '11:50 얼리런치',
+              title: '🏃 [1호점] 11:50 얼리 점심 러시!',
+              sub: '급한 대리님들과 첫 단체주문 부장님이 등장합니다!',
+              clearBonus: 9000,
+              spawns: [
+                { type: 'worker', count: 8, interval: 0.95 },
+                { type: 'fast', count: 6, interval: 0.72, delay: 0.8 },
+                { type: 'boss', count: 1, interval: 2.0, delay: 1.2 },
+                { type: 'worker', count: 5, interval: 0.8, delay: 0.4 },
+              ],
+            },
+            {
+              timeLabel: '12:00 피크타임',
+              title: '😤 [1호점] 12:00 점심 피크타임!',
+              sub: '까다로운 손님 등장! 놓치면 가게 평점이 2점 깎입니다!',
+              clearBonus: 12000,
+              spawns: [
+                { type: 'worker', count: 10, interval: 0.72 },
+                { type: 'picky', count: 3, interval: 1.5, delay: 0.8 },
+                { type: 'fast', count: 8, interval: 0.58, delay: 0.6 },
+                { type: 'boss', count: 2, interval: 2.6, delay: 1.0 },
+              ],
+            },
+            {
+              timeLabel: '12:30 단체주문',
+              title: '👔 [1호점] 12:30 부장님 단체주문 러시!',
+              sub: '팀 단체 주문 폭주! 블렌더 광역기와 제빙기 둔화가 활약합니다.',
+              clearBonus: 15000,
+              spawns: [
+                { type: 'boss', count: 2, interval: 2.2 },
+                { type: 'worker', count: 12, interval: 0.55, delay: 0.6 },
+                { type: 'picky', count: 5, interval: 1.2, delay: 0.7 },
+                { type: 'fast', count: 10, interval: 0.5, delay: 0.7 },
+                { type: 'boss', count: 2, interval: 2.0, delay: 0.8 },
+              ],
+            },
+            {
+              timeLabel: '12:50 라스트오더',
+              title: '🔥 [1호점] 12:50 최종 라스트 오더!',
+              sub: '마지막 대러시입니다! 13:00 마감까지 버텨내세요!',
+              clearBonus: 20000,
+              spawns: [
+                { type: 'fast', count: 10, interval: 0.46 },
+                { type: 'picky', count: 6, interval: 1.05, delay: 0.6 },
+                { type: 'boss', count: 3, interval: 1.9, delay: 0.8 },
+                { type: 'worker', count: 14, interval: 0.42, delay: 0.5 },
+                { type: 'picky', count: 4, interval: 0.9, delay: 0.5 },
+                { type: 'boss', count: 3, interval: 1.7, delay: 0.6 },
+              ],
+            },
+          ],
+        },
+        {
+          id: 1,
+          shortLabel: '2호점',
+          name: '2호점 · 강남 오피스점',
+          startMoney: 34000,
+          hpMult: 1.28,
+          waveHpStep: 0.16,
+          speedMult: 1.08,
+          theme: {
+            floorA: '#F1E3D6',
+            floorB: '#E7D5C4',
+            roadTrim: '#4E342E',
+            roadFill: '#D4B59A',
+          },
+          waypoints: [
+            [0, 1], [7, 1],
+            [7, 4], [3, 4],
+            [3, 6], [11, 6],
+          ],
+          waves: [
+            {
+              timeLabel: '11:30 오피스오픈',
+              title: '🏢 [2호점] 11:30 강남 오피스 오픈!',
+              sub: '1호점보다 더 빠르게 몰려옵니다! 대리님들을 조심하세요.',
+              clearBonus: 7500,
+              spawns: [
+                { type: 'worker', count: 9, interval: 0.95 },
+                { type: 'fast', count: 5, interval: 0.78, delay: 0.8 },
+                { type: 'worker', count: 4, interval: 0.8, delay: 0.5 },
+              ],
+            },
+            {
+              timeLabel: '11:45 팀별러시',
+              title: '⚡ [2호점] 11:45 점심 팀별 러시!',
+              sub: '부장님과 까다로운 손님이 2단계부터 함께 등장합니다!',
+              clearBonus: 10500,
+              spawns: [
+                { type: 'worker', count: 9, interval: 0.8 },
+                { type: 'fast', count: 8, interval: 0.62, delay: 0.7 },
+                { type: 'boss', count: 2, interval: 2.1, delay: 0.9 },
+                { type: 'picky', count: 2, interval: 1.3, delay: 0.6 },
+              ],
+            },
+            {
+              timeLabel: '12:00 강남피크',
+              title: '😤 [2호점] 12:00 강남역 피크타임!',
+              sub: '까다로운 손님 다수 출현! 제빙기+디저트 버프 조합을 추천합니다.',
+              clearBonus: 14000,
+              spawns: [
+                { type: 'fast', count: 10, interval: 0.52 },
+                { type: 'picky', count: 5, interval: 1.15, delay: 0.6 },
+                { type: 'worker', count: 12, interval: 0.55, delay: 0.5 },
+                { type: 'boss', count: 3, interval: 2.1, delay: 0.8 },
+              ],
+            },
+            {
+              timeLabel: '12:25 임원단체주문',
+              title: '👔 [2호점] 12:25 임원진 단체주문 폭주!',
+              sub: '초고체력 부장님 부대 진입! 블렌더 업그레이드로 일소하세요!',
+              clearBonus: 18000,
+              spawns: [
+                { type: 'boss', count: 3, interval: 1.9 },
+                { type: 'picky', count: 6, interval: 1.0, delay: 0.6 },
+                { type: 'fast', count: 12, interval: 0.45, delay: 0.5 },
+                { type: 'worker', count: 12, interval: 0.45, delay: 0.5 },
+                { type: 'boss', count: 3, interval: 1.75, delay: 0.7 },
+              ],
+            },
+            {
+              timeLabel: '12:50 강남마감폭발',
+              title: '🔥 [2호점] 12:50 강남 최후의 라스트 오더!',
+              sub: '전 유형 총공세! 2호점 13:00 마감 신화를 완성하세요!',
+              clearBonus: 25000,
+              spawns: [
+                { type: 'fast', count: 14, interval: 0.4 },
+                { type: 'picky', count: 8, interval: 0.9, delay: 0.5 },
+                { type: 'boss', count: 4, interval: 1.65, delay: 0.6 },
+                { type: 'worker', count: 15, interval: 0.36, delay: 0.4 },
+                { type: 'picky', count: 5, interval: 0.8, delay: 0.4 },
+                { type: 'boss', count: 4, interval: 1.5, delay: 0.5 },
+              ],
+            },
+          ],
+        },
+      ];
+
+      function loadStage(idx) {
+        currentStageIndex = Math.max(0, Math.min(idx, STAGES.length - 1));
+        currentStage = STAGES[currentStageIndex];
+        const geom = buildStageGeometry(currentStage.waypoints);
+        PATH_TILES = geom.tiles;
+        PATH_SET = geom.set;
+        WORLD_PATH = geom.worldPath;
+        FULL_PATH = geom.fullPath;
+        WAVES = currentStage.waves;
+      }
+
+      loadStage(0);
+
+      // ============================================================
+      // 2. WEB AUDIO SYNTHESIZER (NO EXTERNAL FILES)
+      // ============================================================
+      const AudioSys = (function () {
+        let ctx = null;
+        let muted = false;
+        let lastHit = 0;
+        let lastDing = 0;
+
+        function ensure() {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, dur, type, vol, endFreq, delay) {
+          if (muted) return;
+          const ac = ensure();
+          if (!ac) return;
+          const t0 = ac.currentTime + (delay || 0);
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        }
+
+        return {
+          ensure,
+          toggleMute() {
+            muted = !muted;
+            return muted;
+          },
+          isMuted() { return muted; },
+          playDingDong() {
+            const now = performance.now();
+            if (now - lastDing < 85) return;
+            lastDing = now;
+            tone(1046.5, 0.14, 'sine', 0.075);
+            tone(1318.5, 0.22, 'triangle', 0.075, null, 0.08);
+          },
+          playPlace() {
+            tone(220, 0.08, 'triangle', 0.1, 320);
+            tone(523.25, 0.12, 'sine', 0.08, 659.25, 0.04);
+          },
+          playUpgrade() {
+            tone(523.25, 0.1, 'triangle', 0.09, null, 0);
+            tone(659.25, 0.1, 'triangle', 0.09, null, 0.06);
+            tone(880, 0.18, 'sine', 0.095, null, 0.12);
+          },
+          playSell() {
+            tone(660, 0.08, 'sine', 0.07, 440);
+            tone(520, 0.11, 'triangle', 0.07, 360, 0.05);
+          },
+          playHit(kind) {
+            const now = performance.now();
+            if (now - lastHit < 45) return;
+            lastHit = now;
+            if (kind === 'icemaker') {
+              tone(880, 0.07, 'sine', 0.045, 1280);
+            } else if (kind === 'blender') {
+              tone(180, 0.14, 'sawtooth', 0.055, 75);
+            } else {
+              tone(420 + Math.random() * 80, 0.055, 'triangle', 0.04, 240);
+            }
+          },
+          playWarn() {
+            tone(240, 0.16, 'sawtooth', 0.09, 145);
+            tone(190, 0.2, 'square', 0.06, 110, 0.11);
+          },
+          playWaveStart() {
+            tone(440, 0.1, 'triangle', 0.08, null, 0);
+            tone(554.37, 0.1, 'triangle', 0.08, null, 0.08);
+            tone(659.25, 0.18, 'triangle', 0.09, null, 0.16);
+          },
+          playVictory() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+              tone(n, 0.22, 'triangle', 0.095, null, i * 0.09);
+            });
+          },
+          playGameOver() {
+            [392, 349.23, 311.13, 261.63].forEach((n, i) => {
+              tone(n, 0.24, 'triangle', 0.09, n * 0.94, i * 0.15);
+            });
+          },
+        };
+      })();
+
+      // ============================================================
+      // 3. GAME STATE
+      // ============================================================
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stage-wrap');
+
+      const hudWave = document.getElementById('hud-wave');
+      const hudMoney = document.getElementById('hud-money');
+      const hudRating = document.getElementById('hud-rating');
+      const btnWave = document.getElementById('btn-wave');
+      const btnAuto = document.getElementById('btn-auto');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnMute = document.getElementById('btn-mute');
+      const btnPause = document.getElementById('btn-pause');
+
+      const towerBar = document.getElementById('tower-bar');
+      const waveToast = document.getElementById('wave-toast');
+      const waveToastTitle = document.getElementById('wave-toast-title');
+      const waveToastSub = document.getElementById('wave-toast-sub');
+      const placeBanner = document.getElementById('place-banner');
+      const placeBannerText = document.getElementById('place-banner-text');
+      const btnCancelPlace = document.getElementById('btn-cancel-place');
+
+      const towerPopup = document.getElementById('tower-popup');
+      const popIcon = document.getElementById('pop-icon');
+      const popName = document.getElementById('pop-name');
+      const popLv = document.getElementById('pop-lv');
+      const popStats = document.getElementById('pop-stats');
+      const popUpgrade = document.getElementById('pop-upgrade');
+      const popUpgradeCost = document.getElementById('pop-upgrade-cost');
+      const popSell = document.getElementById('pop-sell');
+      const popSellRefund = document.getElementById('pop-sell-refund');
+      const popClose = document.getElementById('pop-close');
+
+      const startOverlay = document.getElementById('start-overlay');
+      const pauseOverlay = document.getElementById('pause-overlay');
+      const resultOverlay = document.getElementById('result-overlay');
+      const resBadge = document.getElementById('res-badge');
+      const resTitle = document.getElementById('res-title');
+      const resSub = document.getElementById('res-sub');
+      const resRevenue = document.getElementById('res-revenue');
+      const resServed = document.getElementById('res-served');
+      const resRating = document.getElementById('res-rating');
+      const btnNextStage = document.getElementById('btn-next-stage');
+      const stagePicker = document.getElementById('stage-picker');
+
+      let state = null;
+      let toastTimer = null;
+      let lastFrameTime = 0;
+
+      function formatWon(n) {
+        return Math.round(n).toLocaleString('ko-KR') + '원';
+      }
+
+      function createFreshState() {
+        const startMoney = currentStage ? currentStage.startMoney : 30000;
+        return {
+          started: false,
+          paused: false,
+          ended: false,
+          speedMult: 1,
+          autoWave: false,
+          autoCountdown: 0,
+          money: startMoney,
+          totalRevenue: startMoney,
+          rating: 10,
+          maxRating: 10,
+          servedCount: 0,
+          waveIndex: 0, // 0..4
+          waveActive: false,
+          spawnQueue: [],
+          spawnTimer: 0,
+          towers: [],
+          enemies: [],
+          projectiles: [],
+          particles: [],
+          floatTexts: [],
+          splashRings: [],
+          selectedTowerType: null, // For placement
+          selectedTower: null, // Existing placed tower
+          hoverTile: null, // { c, r }
+          mobilePreviewTile: null, // Tap once to preview, tap again to confirm on touch!
+          screenShake: 0,
+          time: 0,
+        };
+      }
+
+      function showToast(title, sub, ms) {
+        waveToastTitle.textContent = title;
+        waveToastSub.textContent = sub || '';
+        waveToast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          waveToast.classList.add('hidden');
+        }, ms || 2800);
+      }
+
+      // ============================================================
+      // 4. RESPONSIVE CANVAS SCALING
+      // ============================================================
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const pad = 12;
+        const availW = Math.max(240, rect.width - pad);
+        const availH = Math.max(180, rect.height - pad);
+        const aspect = CANVAS_W / CANVAS_H;
+
+        let cssW = availW;
+        let cssH = cssW / aspect;
+        if (cssH > availH) {
+          cssH = availH;
+          cssW = cssH * aspect;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.style.width = Math.floor(cssW) + 'px';
+        canvas.style.height = Math.floor(cssH) + 'px';
+        canvas.width = Math.floor(CANVAS_W * dpr);
+        canvas.height = Math.floor(CANVAS_H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (state && state.selectedTower) {
+          positionTowerPopup(state.selectedTower);
+        }
+      }
+
+      function clientToGrid(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * CANVAS_W;
+        const y = ((clientY - rect.top) / rect.height) * CANVAS_H;
+        const c = Math.floor(x / TILE);
+        const r = Math.floor(y / TILE);
+        if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
+        return { c, r, x, y };
+      }
+
+      function isBuildable(c, r) {
+        if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
+        if (PATH_SET.has(`${c},${r}`)) return false;
+        return !state.towers.some((t) => t.c === c && t.r === r);
+      }
+
+      function getTowerAt(c, r) {
+        return state.towers.find((t) => t.c === c && t.r === r) || null;
+      }
+
+      // ============================================================
+      // 5. TOWER BUFFS, PLACEMENT, UPGRADE & SELL
+      // ============================================================
+      function recalcBuffs() {
+        state.towers.forEach((t) => {
+          t.speedBuff = 0;
+          t.buffSources = [];
+        });
+        const showcases = state.towers.filter((t) => t.type === 'showcase');
+        showcases.forEach((sc) => {
+          const cfg = TOWER_DEFS.showcase.levels[sc.level - 1];
+          state.towers.forEach((other) => {
+            if (other === sc || other.type === 'showcase') return;
+            const d = Math.hypot(other.x - sc.x, other.y - sc.y);
+            if (d <= cfg.range) {
+              // Take strongest showcase buff + small stack bonus
+              other.speedBuff = Math.min(0.85, Math.max(other.speedBuff, cfg.buffSpeed));
+              other.buffSources.push(sc);
+            }
+          });
+        });
+      }
+
+      function selectTowerType(typeId) {
+        if (!state || state.ended) return;
+        if (state.selectedTowerType === typeId) {
+          cancelPlacement();
+          return;
+        }
+        closeTowerPopup();
+        state.selectedTowerType = typeId;
+        state.mobilePreviewTile = null;
+        const def = TOWER_DEFS[typeId];
+        placeBannerText.textContent = `${def.icon} ${def.fullName} (${formatWon(def.cost)}) — 빈 우드 타일을 탭/클릭해 배치`;
+        placeBanner.classList.remove('hidden');
+        renderTowerBar();
+      }
+
+      function cancelPlacement() {
+        state.selectedTowerType = null;
+        state.mobilePreviewTile = null;
+        placeBanner.classList.add('hidden');
+        renderTowerBar();
+      }
+
+      function tryPlaceTower(c, r) {
+        const typeId = state.selectedTowerType;
+        if (!typeId) return false;
+        const def = TOWER_DEFS[typeId];
+        if (!isBuildable(c, r)) {
+          AudioSys.playWarn();
+          return false;
+        }
+        if (state.money < def.cost) {
+          AudioSys.playWarn();
+          showToast('💸 매출이 부족해요!', `${def.fullName} 설치에 ${formatWon(def.cost)}이 필요합니다.`, 1800);
+          return false;
+        }
+
+        state.money -= def.cost;
+        const tower = {
+          id: Math.random().toString(36).slice(2),
+          type: typeId,
+          c,
+          r,
+          x: c * TILE + TILE / 2,
+          y: r * TILE + TILE / 2,
+          level: 1,
+          totalSpent: def.cost,
+          cooldown: 0.1,
+          recoil: 0,
+          speedBuff: 0,
+          buffSources: [],
+        };
+        state.towers.push(tower);
+        recalcBuffs();
+        AudioSys.playPlace();
+        spawnParticles(tower.x, tower.y, '#FFF8EE', 10, 65);
+        spawnParticles(tower.x, tower.y, def.accent, 8, 50);
+
+        state.mobilePreviewTile = null;
+        // Keep selected if player can still afford another, else clear cleanly
+        if (state.money < def.cost) {
+          cancelPlacement();
+        } else {
+          renderTowerBar();
+        }
+        updateHud();
+        return true;
+      }
+
+      function openTowerPopup(tower) {
+        cancelPlacement();
+        state.selectedTower = tower;
+        updateTowerPopupContent();
+        towerPopup.classList.remove('hidden');
+        positionTowerPopup(tower);
+      }
+
+      function closeTowerPopup() {
+        state.selectedTower = null;
+        towerPopup.classList.add('hidden');
+      }
+
+      function updateTowerPopupContent() {
+        const t = state.selectedTower;
+        if (!t) return;
+        const def = TOWER_DEFS[t.type];
+        const cfg = def.levels[t.level - 1];
+        const effRate = cfg.rate * (1 + t.speedBuff);
+
+        popIcon.textContent = def.icon;
+        popName.textContent = def.fullName;
+        popLv.textContent = t.level >= 3 ? 'MAX Lv.3' : `Lv.${t.level}`;
+
+        let lines = [];
+        if (t.type === 'showcase') {
+          lines.push(`✨ 주변 타워 공속 <strong>+${Math.round(cfg.buffSpeed * 100)}%</strong>`);
+          lines.push(`🥐 보조 피해 <strong>${cfg.dmg}</strong> · 사거리 <strong>${cfg.range}</strong>`);
+        } else {
+          lines.push(`⚔️ 피해 <strong>${cfg.dmg}</strong> · 공속 <strong>${effRate.toFixed(2)}/초</strong>`);
+          if (cfg.slow) lines.push(`🧊 둔화 <strong>${Math.round(cfg.slow * 100)}%</strong> (${cfg.slowDur}초)`);
+          if (cfg.splash) lines.push(`💥 광역 반경 <strong>${cfg.splash}px</strong>`);
+          lines.push(`🎯 사거리 <strong>${cfg.range}</strong>`);
+        }
+        if (t.speedBuff > 0) {
+          lines.push(`<span class="popup-buff-tag">🥐 디저트 버프 +${Math.round(t.speedBuff * 100)}% 적용중!</span>`);
+        }
+        popStats.innerHTML = lines.join('<br />');
+
+        const upCost = cfg.upgradeCost;
+        if (t.level >= 3 || !upCost) {
+          popUpgrade.disabled = true;
+          popUpgradeCost.textContent = '최고 레벨';
+        } else {
+          popUpgrade.disabled = state.money < upCost;
+          popUpgradeCost.textContent = formatWon(upCost);
+        }
+
+        const refund = Math.round(t.totalSpent * 0.7);
+        popSellRefund.textContent = '+' + formatWon(refund);
+      }
+
+      function positionTowerPopup(tower) {
+        const stageRect = stageWrap.getBoundingClientRect();
+        const canvasRect = canvas.getBoundingClientRect();
+        const tx = canvasRect.left - stageRect.left + (tower.x / CANVAS_W) * canvasRect.width;
+        const ty = canvasRect.top - stageRect.top + (tower.y / CANVAS_H) * canvasRect.height;
+
+        const popW = 252;
+        const popH = 165;
+        let left = tx + 34;
+        if (left + popW > stageRect.width - 8) left = tx - popW - 34;
+        left = Math.max(8, Math.min(stageRect.width - popW - 8, left));
+
+        let top = ty - popH / 2;
+        top = Math.max(8, Math.min(stageRect.height - popH - 8, top));
+
+        towerPopup.style.left = Math.round(left) + 'px';
+        towerPopup.style.top = Math.round(top) + 'px';
+      }
+
+      function upgradeSelectedTower() {
+        const t = state.selectedTower;
+        if (!t || t.level >= 3) return;
+        const def = TOWER_DEFS[t.type];
+        const upCost = def.levels[t.level - 1].upgradeCost;
+        if (!upCost || state.money < upCost) {
+          AudioSys.playWarn();
+          return;
+        }
+        state.money -= upCost;
+        t.totalSpent += upCost;
+        t.level++;
+        recalcBuffs();
+        AudioSys.playUpgrade();
+        spawnParticles(t.x, t.y, '#FFD166', 14, 80);
+        spawnFloatText(t.x, t.y - 24, `⬆ Lv.${t.level}!`, '#D97706', true);
+        updateTowerPopupContent();
+        updateHud();
+        renderTowerBar();
+      }
+
+      function sellSelectedTower() {
+        const t = state.selectedTower;
+        if (!t) return;
+        const refund = Math.round(t.totalSpent * 0.7);
+        state.money += refund;
+        state.towers = state.towers.filter((item) => item !== t);
+        recalcBuffs();
+        AudioSys.playSell();
+        spawnParticles(t.x, t.y, '#D7B49E', 12, 60);
+        spawnFloatText(t.x, t.y - 16, `+${formatWon(refund)}`, '#1A6B4E', true);
+        closeTowerPopup();
+        updateHud();
+        renderTowerBar();
+      }
+
+      // ============================================================
+      // 6. WAVE & COMBAT LOGIC
+      // ============================================================
+      function startNextWave() {
+        if (!state || state.ended || state.waveActive || state.waveIndex >= WAVES.length) return;
+        AudioSys.ensure();
+        const wave = WAVES[state.waveIndex];
+        state.waveActive = true;
+        state.autoCountdown = 0;
+
+        // Flatten spawn queue with timing
+        const queue = [];
+        wave.spawns.forEach((grp) => {
+          for (let i = 0; i < grp.count; i++) {
+            queue.push({
+              type: grp.type,
+              wait: i === 0 ? (grp.delay || 0.25) : grp.interval,
+            });
+          }
+        });
+        state.spawnQueue = queue;
+        state.spawnTimer = 0.2;
+
+        AudioSys.playWaveStart();
+        showToast(wave.title, wave.sub, 3000);
+        updateHud();
+      }
+
+      function spawnEnemy(typeId) {
+        const def = ENEMY_DEFS[typeId];
+        // Stage difficulty + gentle HP scaling across later waves
+        const waveScale = currentStage.hpMult * (1 + state.waveIndex * currentStage.waveHpStep);
+        const maxHp = Math.round(def.hp * waveScale);
+        state.enemies.push({
+          id: Math.random().toString(36).slice(2),
+          type: typeId,
+          emoji: def.emoji,
+          hp: maxHp,
+          maxHp,
+          speed: def.speed * currentStage.speedMult,
+          reward: def.reward,
+          ratingDmg: def.ratingDmg,
+          size: def.size,
+          ringColor: def.ringColor,
+          x: FULL_PATH[0].x,
+          y: FULL_PATH[0].y,
+          pathIdx: 1,
+          progress: 0,
+          slowTimer: 0,
+          slowFactor: 1,
+          hitFlash: 0,
+          wobble: Math.random() * Math.PI * 2,
+          dead: false,
+        });
+      }
+
+      function damageEnemy(enemy, amount, slow, slowDur, hitKind) {
+        if (!enemy || enemy.dead) return;
+        enemy.hp -= amount;
+        enemy.hitFlash = 0.12;
+
+        if (slow && slowDur) {
+          enemy.slowFactor = Math.min(enemy.slowFactor, 1 - slow);
+          enemy.slowTimer = Math.max(enemy.slowTimer, slowDur);
+        }
+
+        AudioSys.playHit(hitKind);
+
+        if (enemy.hp <= 0) {
+          enemy.dead = true;
+          state.money += enemy.reward;
+          state.totalRevenue += enemy.reward;
+          state.servedCount++;
+          AudioSys.playDingDong();
+          spawnParticles(enemy.x, enemy.y, '#FFF8EE', 8, 65);
+          spawnParticles(enemy.x, enemy.y, '#2E9E76', 6, 52);
+          spawnFloatText(enemy.x, enemy.y - 22, `+${formatWon(enemy.reward)}`, '#15803D', enemy.reward >= 9000);
+          updateHud();
+          renderTowerBar();
+          if (state.selectedTower) updateTowerPopupContent();
+        }
+      }
+
+      function spawnParticles(x, y, color, count, speed) {
+        for (let i = 0; i < count; i++) {
+          if (state.particles.length > 180) state.particles.shift();
+          const a = Math.random() * Math.PI * 2;
+          const spd = speed * (0.4 + Math.random() * 0.75);
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 15,
+            color,
+            size: 2.8 + Math.random() * 3.2,
+            life: 0.32 + Math.random() * 0.24,
+            maxLife: 0.56,
+          });
+        }
+      }
+
+      function spawnFloatText(x, y, text, color, big) {
+        if (state.floatTexts.length > 50) state.floatTexts.shift();
+        state.floatTexts.push({
+          x,
+          y,
+          text,
+          color,
+          big: !!big,
+          life: 0.95,
+          maxLife: 0.95,
+        });
+      }
+
+      function update(dt) {
+        state.time += dt;
+        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 26);
+
+        // 1. Spawning
+        if (state.waveActive && state.spawnQueue.length > 0) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            const next = state.spawnQueue.shift();
+            spawnEnemy(next.type);
+            state.spawnTimer = state.spawnQueue.length > 0 ? state.spawnQueue[0].wait : 0;
+          }
+        }
+
+        // 2. Auto-wave countdown between waves
+        if (!state.waveActive && state.autoWave && state.waveIndex < WAVES.length) {
+          state.autoCountdown -= dt;
+          if (state.autoCountdown <= 0) {
+            startNextWave();
+          }
+        }
+
+        // 3. Enemies Movement along Path
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+          if (e.dead) {
+            state.enemies.splice(i, 1);
+            continue;
+          }
+          if (e.hitFlash > 0) e.hitFlash -= dt;
+          if (e.slowTimer > 0) {
+            e.slowTimer -= dt;
+            if (e.slowTimer <= 0) e.slowFactor = 1;
+          }
+
+          let moveLeft = e.speed * e.slowFactor * dt;
+          e.wobble += dt * (e.speed * 0.14 * e.slowFactor);
+
+          while (moveLeft > 0 && e.pathIdx < FULL_PATH.length) {
+            const target = FULL_PATH[e.pathIdx];
+            const dx = target.x - e.x;
+            const dy = target.y - e.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist <= moveLeft) {
+              e.x = target.x;
+              e.y = target.y;
+              e.progress += dist;
+              moveLeft -= dist;
+              e.pathIdx++;
+            } else {
+              e.x += (dx / dist) * moveLeft;
+              e.y += (dy / dist) * moveLeft;
+              e.progress += moveLeft;
+              moveLeft = 0;
+            }
+          }
+
+          // Reached right complain exit!
+          if (e.pathIdx >= FULL_PATH.length) {
+            state.enemies.splice(i, 1);
+            state.rating = Math.max(0, state.rating - e.ratingDmg);
+            state.screenShake = 9;
+            AudioSys.playWarn();
+            spawnFloatText(CANVAS_W - 54, e.y - 18, `⭐ -${e.ratingDmg} 컴플레인!`, '#DC2626', true);
+            updateHud();
+
+            if (state.rating <= 0) {
+              endGame(false);
+              return;
+            }
+          }
+        }
+
+        // 4. Towers Target & Fire (targets enemy furthest along queue!)
+        state.towers.forEach((t) => {
+          if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 5);
+          const def = TOWER_DEFS[t.type];
+          const cfg = def.levels[t.level - 1];
+          t.cooldown -= dt;
+          if (t.cooldown > 0) return;
+
+          let best = null;
+          let bestProg = -1;
+          for (let i = 0; i < state.enemies.length; i++) {
+            const e = state.enemies[i];
+            if (e.dead) continue;
+            const d = Math.hypot(e.x - t.x, e.y - t.y);
+            if (d <= cfg.range && e.progress > bestProg) {
+              best = e;
+              bestProg = e.progress;
+            }
+          }
+
+          if (best) {
+            const effRate = cfg.rate * (1 + t.speedBuff);
+            t.cooldown = 1 / effRate;
+            t.recoil = 1;
+            state.projectiles.push({
+              kind: t.type,
+              x: t.x,
+              y: t.y - 6,
+              target: best,
+              tx: best.x,
+              ty: best.y,
+              speed: t.type === 'blender' ? 310 : t.type === 'icemaker' ? 360 : 440,
+              dmg: cfg.dmg,
+              slow: cfg.slow || 0,
+              slowDur: cfg.slowDur || 0,
+              splash: cfg.splash || 0,
+              color: def.projColor,
+            });
+          }
+        });
+
+        // 5. Projectiles Flight & Impact (snapshot-safe splash!)
+        for (let i = state.projectiles.length - 1; i >= 0; i--) {
+          const p = state.projectiles[i];
+          if (p.target && !p.target.dead) {
+            p.tx = p.target.x;
+            p.ty = p.target.y;
+          }
+          const dx = p.tx - p.x;
+          const dy = p.ty - p.y;
+          const dist = Math.hypot(dx, dy);
+          const step = p.speed * dt;
+
+          if (dist <= step + 8) {
+            // Impact!
+            if (p.splash > 0) {
+              state.splashRings.push({ x: p.tx, y: p.ty, maxR: p.splash, life: 0.28, maxLife: 0.28, color: p.color });
+              spawnParticles(p.tx, p.ty, p.color, 14, 90);
+              spawnParticles(p.tx, p.ty, '#FFF8EE', 8, 65);
+              const snap = state.enemies.slice();
+              for (let k = 0; k < snap.length; k++) {
+                const e = snap[k];
+                if (!e || e.dead) continue;
+                if (Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash + 12) {
+                  damageEnemy(e, p.dmg, p.slow, p.slowDur, p.kind);
+                }
+              }
+            } else {
+              spawnParticles(p.tx, p.ty, p.color, 7, 58);
+              if (p.target && !p.target.dead) {
+                damageEnemy(p.target, p.dmg, p.slow, p.slowDur, p.kind);
+              }
+            }
+            state.projectiles.splice(i, 1);
+          } else {
+            p.x += (dx / dist) * step;
+            p.y += (dy / dist) * step;
+          }
+        }
+
+        // Remove enemies killed during projectile step
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          if (state.enemies[i].dead) state.enemies.splice(i, 1);
+        }
+
+        // 6. Check Wave Completion
+        if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
+          const finishedWave = WAVES[state.waveIndex];
+          state.waveActive = false;
+          state.waveIndex++;
+
+          // Wave clear bonus!
+          state.money += finishedWave.clearBonus;
+          state.totalRevenue += finishedWave.clearBonus;
+
+          if (state.waveIndex >= WAVES.length) {
+            endGame(true);
+            return;
+          } else {
+            AudioSys.playUpgrade();
+            showToast(
+              `✅ 웨이브 ${state.waveIndex} 클리어!`,
+              `정산 보너스 +${formatWon(finishedWave.clearBonus)} · 다음 손님을 준비하세요!`,
+              2600
+            );
+            state.autoCountdown = 2.6;
+            updateHud();
+            renderTowerBar();
+            if (state.selectedTower) updateTowerPopupContent();
+          }
+        }
+
+        // 7. Particles, Splash Rings, Floating Text
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 110 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.splashRings.length - 1; i >= 0; i--) {
+          state.splashRings[i].life -= dt;
+          if (state.splashRings[i].life <= 0) state.splashRings.splice(i, 1);
+        }
+
+        for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatTexts[i];
+          ft.y -= 34 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatTexts.splice(i, 1);
+        }
+      }
+
+      function endGame(victory) {
+        state.ended = true;
+        state.paused = true;
+        cancelPlacement();
+        closeTowerPopup();
+        updateHud();
+
+        resRevenue.textContent = formatWon(state.totalRevenue);
+        resServed.textContent = state.servedCount + '명';
+        resRating.textContent = `${state.rating} / ${state.maxRating}`;
+
+        if (victory) {
+          AudioSys.playVictory();
+          const grade = state.rating === 10 ? 'S+ 만점 셰프' : state.rating >= 7 ? 'A급 인기 카페' : 'B급 생존 성공';
+          resBadge.textContent = `🎉 [${currentStage.shortLabel}] 13:00 점심 영업 완료! (${grade})`;
+          resBadge.className = 'badge-pill win';
+          if (currentStageIndex < STAGES.length - 1) {
+            resTitle.textContent = `${currentStage.name} 완벽 방어!`;
+            resSub.textContent = '1호점을 완벽히 지켜냈어요! 이제 난이도가 올라간 2호점(강남 오피스점)에 도전해 보세요!';
+            btnNextStage.classList.remove('hidden');
+          } else {
+            resTitle.textContent = '전 지점 점심 러시 정복!';
+            resSub.textContent = '강남 오피스 2호점까지 완벽하게 막아낸 전설의 바리스타입니다!';
+            btnNextStage.classList.add('hidden');
+          }
+        } else {
+          AudioSys.playGameOver();
+          resBadge.textContent = `💔 [${currentStage.shortLabel}] 별점 테러로 폐업...`;
+          resBadge.className = 'badge-pill danger';
+          resTitle.textContent = '가게 평점이 0점이 되었어요!';
+          resSub.textContent = '제빙기 둔화와 디저트 쇼케이스 공속 버프를 조합해 다시 도전해 보세요!';
+          btnNextStage.classList.add('hidden');
+        }
+        resultOverlay.classList.remove('hidden');
+      }
+
+      // ============================================================
+      // 7. CANVAS RENDERING (WARM COZY CAFE AESTHETIC)
+      // ============================================================
+      function render() {
+        ctx.save();
+        if (state.screenShake > 0) {
+          ctx.translate((Math.random() - 0.5) * state.screenShake, (Math.random() - 0.5) * state.screenShake);
+        }
+
+        // 1. Warm Wood/Beige Cafe Floor Grid (paint full floor under road corners too!)
+        const theme = currentStage.theme;
+        ctx.fillStyle = theme.floorA;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * TILE;
+            const y = r * TILE;
+            const even = (c + r) % 2 === 0;
+            ctx.fillStyle = even ? theme.floorA : theme.floorB;
+            ctx.fillRect(x, y, TILE, TILE);
+
+            // Subtle wood plank texture lines
+            ctx.strokeStyle = 'rgba(139, 90, 43, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, y + TILE * 0.33);
+            ctx.lineTo(x + TILE, y + TILE * 0.33);
+            ctx.moveTo(x, y + TILE * 0.67);
+            ctx.lineTo(x + TILE, y + TILE * 0.67);
+            ctx.stroke();
+
+            // Crisp soft tile border
+            ctx.strokeStyle = 'rgba(110, 74, 52, 0.14)';
+            ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+          }
+        }
+
+        // 2. Smooth Queue Counter Path (Coffee Runner Carpet)
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Outer espresso trim
+        ctx.strokeStyle = theme.roadTrim;
+        ctx.lineWidth = TILE - 8;
+        ctx.beginPath();
+        ctx.moveTo(FULL_PATH[0].x, FULL_PATH[0].y);
+        for (let i = 1; i < FULL_PATH.length; i++) ctx.lineTo(FULL_PATH[i].x, FULL_PATH[i].y);
+        ctx.stroke();
+
+        // Inner warm latte queue lane
+        ctx.strokeStyle = theme.roadFill;
+        ctx.lineWidth = TILE - 16;
+        ctx.beginPath();
+        ctx.moveTo(FULL_PATH[0].x, FULL_PATH[0].y);
+        for (let i = 1; i < FULL_PATH.length; i++) ctx.lineTo(FULL_PATH[i].x, FULL_PATH[i].y);
+        ctx.stroke();
+
+        // Subtle center guide dots
+        ctx.strokeStyle = 'rgba(255, 248, 238, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([7, 11]);
+        ctx.lineDashOffset = -state.time * 22;
+        ctx.beginPath();
+        ctx.moveTo(FULL_PATH[0].x, FULL_PATH[0].y);
+        for (let i = 1; i < FULL_PATH.length; i++) ctx.lineTo(FULL_PATH[i].x, FULL_PATH[i].y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Entrance & Complain Exit Signs
+        drawBadgeSign(34, WORLD_PATH[0].y, '#2E9E76', '🚪 입구');
+        drawBadgeSign(CANVAS_W - 42, WORLD_PATH[WORLD_PATH.length - 1].y, '#E04F5F', '💢 출구');
+
+        // 3. Dessert Showcase Buff Links & Subtle Aura
+        state.towers.forEach((t) => {
+          if (t.type !== 'showcase') return;
+          const cfg = TOWER_DEFS.showcase.levels[t.level - 1];
+          ctx.save();
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, cfg.range, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, cfg.range, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        });
+
+        // Golden buff connection lines to buffed towers
+        state.towers.forEach((t) => {
+          if (t.buffSources.length > 0) {
+            t.buffSources.forEach((src) => {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+              ctx.lineWidth = 2.5;
+              ctx.setLineDash([4, 6]);
+              ctx.lineDashOffset = -state.time * 24;
+              ctx.beginPath();
+              ctx.moveTo(src.x, src.y);
+              ctx.lineTo(t.x, t.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
+            });
+          }
+        });
+
+        // 4. Placement Preview Highlight & Range Circle
+        const previewTile = state.mobilePreviewTile || state.hoverTile;
+        if (state.selectedTowerType && previewTile) {
+          const { c, r } = previewTile;
+          const def = TOWER_DEFS[state.selectedTowerType];
+          const cfg = def.levels[0];
+          const valid = isBuildable(c, r) && state.money >= def.cost;
+          const cx = c * TILE + TILE / 2;
+          const cy = r * TILE + TILE / 2;
+
+          // Range circle
+          ctx.save();
+          ctx.fillStyle = valid ? 'rgba(46, 158, 118, 0.14)' : 'rgba(224, 79, 95, 0.16)';
+          ctx.strokeStyle = valid ? 'rgba(46, 158, 118, 0.78)' : 'rgba(224, 79, 95, 0.8)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cfg.range, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tile box
+          ctx.fillStyle = valid ? 'rgba(46, 158, 118, 0.3)' : 'rgba(224, 79, 95, 0.35)';
+          ctx.beginPath();
+          ctx.roundRect(c * TILE + 4, r * TILE + 4, TILE - 8, TILE - 8, 10);
+          ctx.fill();
+
+          // Ghost tower emoji
+          ctx.globalAlpha = 0.78;
+          ctx.font = '30px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(def.icon, cx, cy);
+          ctx.restore();
+        }
+
+        // 5. Selected Installed Tower Range Circle
+        if (state.selectedTower) {
+          const st = state.selectedTower;
+          const cfg = TOWER_DEFS[st.type].levels[st.level - 1];
+          ctx.save();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.85)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, cfg.range, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. Installed Towers (Cafe Counter Base + Emoji + Level Stars)
+        state.towers.forEach((t) => {
+          const def = TOWER_DEFS[t.type];
+          const pop = 1 + t.recoil * 0.14;
+
+          ctx.save();
+          ctx.translate(t.x, t.y);
+          ctx.scale(pop, 2 - pop);
+
+          // Wooden counter pedestal
+          ctx.fillStyle = t === state.selectedTower ? '#FFF0D4' : '#FFFDF8';
+          ctx.strokeStyle = t === state.selectedTower ? '#D97706' : '#3E2723';
+          ctx.lineWidth = t === state.selectedTower ? 3.5 : 2.6;
+          ctx.beginPath();
+          ctx.roundRect(-24, -24, 48, 48, 13);
+          ctx.fill();
+          ctx.stroke();
+
+          // Accent inner top rim
+          ctx.fillStyle = def.accent;
+          ctx.globalAlpha = 0.18;
+          ctx.beginPath();
+          ctx.roundRect(-20, -20, 40, 40, 10);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Tower emoji
+          ctx.font = '27px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(def.icon, 0, -1);
+
+          // Level stars badge at bottom
+          const stars = '★'.repeat(t.level);
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillStyle = '#3E2723';
+          ctx.beginPath();
+          ctx.roundRect(-16, 13, 32, 13, 6);
+          ctx.fill();
+          ctx.fillStyle = '#FFD166';
+          ctx.fillText(stars, 0, 20);
+
+          // Buff sparkle icon if buffed by Dessert Showcase
+          if (t.speedBuff > 0) {
+            ctx.font = '12px sans-serif';
+            ctx.fillText('⚡', 19, -18);
+          }
+
+          ctx.restore();
+        });
+
+        // 7. Blender Splash Rings
+        state.splashRings.forEach((rg) => {
+          const prog = 1 - rg.life / rg.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - prog);
+          ctx.fillStyle = rg.color;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.maxR * (0.35 + prog * 0.65), 0, Math.PI * 2);
+          ctx.globalAlpha *= 0.28;
+          ctx.fill();
+          ctx.globalAlpha = Math.max(0, 1 - prog);
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 8. Customers (Enemies) with Walk Bounce, Slow Frost Ring & HP Bar
+        state.enemies.forEach((e) => {
+          const bounceY = -Math.abs(Math.sin(e.wobble)) * 4;
+          ctx.save();
+          ctx.translate(e.x, e.y + bounceY);
+
+          // Ground shadow
+          ctx.fillStyle = 'rgba(62, 39, 35, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(0, 15 - bounceY, e.size * 0.48, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Slow frost ring if chilled by Ice Maker
+          if (e.slowTimer > 0) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.strokeStyle = '#0284C7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, e.size * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Hit flash halo
+          if (e.hitFlash > 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.beginPath();
+            ctx.arc(0, 0, e.size * 0.58, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Enemy emoji
+          ctx.font = `${e.size}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(e.emoji, 0, 0);
+
+          // Picky customer warning badge (-2⭐)
+          if (e.ratingDmg > 1) {
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillStyle = '#DC2626';
+            ctx.fillText('-2⭐', 16, -15);
+          }
+
+          // Crisp HP bar above head
+          const barW = e.type === 'boss' ? 44 : 32;
+          const barH = 5;
+          const ratio = Math.max(0, e.hp / e.maxHp);
+          const by = -e.size * 0.68 - 4;
+          ctx.fillStyle = '#3E2723';
+          ctx.beginPath();
+          ctx.roundRect(-barW / 2 - 1, by - 1, barW + 2, barH + 2, 3);
+          ctx.fill();
+          ctx.fillStyle = ratio > 0.5 ? '#22C55E' : ratio > 0.25 ? '#F59E0B' : '#EF4444';
+          ctx.beginPath();
+          ctx.roundRect(-barW / 2, by, barW * ratio, barH, 2);
+          ctx.fill();
+
+          ctx.restore();
+        });
+
+        // 9. Projectiles (Coffee Drops, Ice Cubes, Smoothie Orbs, Mini Croissants)
+        state.projectiles.forEach((p) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          if (p.kind === 'icemaker') {
+            ctx.rotate(state.time * 9);
+            ctx.fillStyle = '#BAE6FD';
+            ctx.strokeStyle = '#0369A1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-6, -6, 12, 12, 3);
+            ctx.fill();
+            ctx.stroke();
+          } else if (p.kind === 'blender') {
+            ctx.fillStyle = '#F472B6';
+            ctx.strokeStyle = '#3E2723';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(-2.5, -2.5, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.kind === 'showcase') {
+            ctx.fillStyle = '#FBBF24';
+            ctx.strokeStyle = '#78350F';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            // Espresso bean/shot
+            ctx.fillStyle = '#5C3317';
+            ctx.strokeStyle = '#FFF8EE';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 10. Hit & Order-Complete Pop Particles
+        state.particles.forEach((pt) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.strokeStyle = '#3E2723';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 11. Floating "+4,500원" Texts
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        state.floatTexts.forEach((ft) => {
+          ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.45);
+          ctx.font = ft.big ? '900 16px sans-serif' : '800 13.5px sans-serif';
+          ctx.strokeStyle = '#FFFDF8';
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        });
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawBadgeSign(x, y, bg, label) {
+        ctx.save();
+        ctx.translate(x, y - 24);
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = '#3E2723';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-28, -11, 56, 20, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 8. UI RENDERING & INPUT HANDLERS
+      // ============================================================
+      function updateHud() {
+        const wIdx = Math.min(state.waveIndex, WAVES.length - 1);
+        const wInfo = WAVES[wIdx];
+        const displayW = Math.min(state.waveIndex + 1, WAVES.length);
+        hudWave.textContent = `[${currentStage.shortLabel}] ${wInfo.timeLabel} · W${displayW}/${WAVES.length}`;
+        hudMoney.textContent = formatWon(state.money);
+        hudRating.textContent = `${state.rating} / ${state.maxRating}`;
+
+        btnWave.disabled = state.waveActive || state.ended || state.waveIndex >= WAVES.length;
+        if (state.waveActive) {
+          btnWave.textContent = `웨이브 ${state.waveIndex + 1} 진행중...`;
+        } else if (state.waveIndex >= WAVES.length) {
+          btnWave.textContent = '영업 마감 완료!';
+        } else {
+          btnWave.textContent = state.waveIndex === 0 ? '웨이브 1 시작 ▶' : `웨이브 ${state.waveIndex + 1} 시작 ▶`;
+        }
+
+        btnAuto.classList.toggle('active', state.autoWave);
+        btnSpeed.textContent = state.speedMult + 'x';
+        btnSpeed.classList.toggle('active', state.speedMult > 1);
+      }
+
+      function renderTowerBar() {
+        towerBar.innerHTML = '';
+        TOWER_ORDER.forEach((id) => {
+          const def = TOWER_DEFS[id];
+          const canAfford = state.money >= def.cost;
+          const isSel = state.selectedTowerType === id;
+          const btn = document.createElement('button');
+          btn.className = 'tower-card' + (isSel ? ' selected' : '') + (!canAfford ? ' cant-afford' : '');
+          btn.innerHTML = `
+            <span class="tower-hotkey">${def.hotkey}</span>
+            <div class="tower-icon">${def.icon}</div>
+            <div class="tower-meta">
+              <div class="tower-row1">
+                <span class="tower-name">${def.name}</span>
+                <span class="tower-cost">${formatWon(def.cost)}</span>
+              </div>
+              <div class="tower-desc">${def.shortDesc}</div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            AudioSys.ensure();
+            selectTowerType(id);
+          });
+          towerBar.appendChild(btn);
+        });
+      }
+
+      // Canvas mouse & touch interaction
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state || !state.started || state.ended) return;
+        if (e.pointerType === 'mouse') {
+          state.hoverTile = clientToGrid(e.clientX, e.clientY);
+        }
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        if (state) state.hoverTile = null;
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state || !state.started || state.paused || state.ended) return;
+        AudioSys.ensure();
+        const cell = clientToGrid(e.clientX, e.clientY);
+        if (!cell) return;
+
+        const existing = getTowerAt(cell.c, cell.r);
+
+        if (state.selectedTowerType) {
+          // On touch devices: first tap previews range on that tile, second tap on same tile confirms!
+          if (e.pointerType === 'touch') {
+            if (state.mobilePreviewTile && state.mobilePreviewTile.c === cell.c && state.mobilePreviewTile.r === cell.r) {
+              tryPlaceTower(cell.c, cell.r);
+            } else if (isBuildable(cell.c, cell.r)) {
+              state.mobilePreviewTile = { c: cell.c, r: cell.r };
+              placeBannerText.textContent = '같은 타일을 한 번 더 탭하면 설치됩니다!';
+            } else if (existing) {
+              openTowerPopup(existing);
+            } else {
+              AudioSys.playWarn();
+            }
+          } else {
+            // Desktop mouse: click immediately places, or opens existing tower
+            if (existing) {
+              openTowerPopup(existing);
+            } else {
+              tryPlaceTower(cell.c, cell.r);
+            }
+          }
+          return;
+        }
+
+        // Not placing: click existing tower to inspect/upgrade/sell
+        if (existing) {
+          if (state.selectedTower === existing) closeTowerPopup();
+          else openTowerPopup(existing);
+        } else {
+          closeTowerPopup();
+        }
+      });
+
+      // Right-click cancels placement
+      canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (state) {
+          cancelPlacement();
+          closeTowerPopup();
+        }
+      });
+
+      // Keyboard shortcuts (1-4 towers, Space wave start, ESC cancel/pause)
+      window.addEventListener('keydown', (e) => {
+        if (!state || !state.started || state.ended) return;
+        if (e.key === '1') selectTowerType('espresso');
+        else if (e.key === '2') selectTowerType('icemaker');
+        else if (e.key === '3') selectTowerType('blender');
+        else if (e.key === '4') selectTowerType('showcase');
+        else if (e.key === 'Escape') {
+          if (state.selectedTowerType) cancelPlacement();
+          else if (state.selectedTower) closeTowerPopup();
+          else togglePause();
+        } else if (e.key === ' ' && !state.paused && !state.waveActive) {
+          e.preventDefault();
+          startNextWave();
+        }
+      });
+
+      // Button events
+      btnWave.addEventListener('click', startNextWave);
+      btnCancelPlace.addEventListener('click', cancelPlacement);
+
+      btnAuto.addEventListener('click', () => {
+        AudioSys.ensure();
+        state.autoWave = !state.autoWave;
+        if (state.autoWave && !state.waveActive && state.started && !state.ended) {
+          state.autoCountdown = 0.6;
+        }
+        updateHud();
+      });
+
+      btnSpeed.addEventListener('click', () => {
+        AudioSys.ensure();
+        state.speedMult = state.speedMult === 1 ? 2 : 1;
+        updateHud();
+      });
+
+      btnMute.addEventListener('click', () => {
+        const m = AudioSys.toggleMute();
+        btnMute.textContent = m ? '🔇' : '🔊';
+      });
+
+      function togglePause() {
+        if (!state || !state.started || state.ended) return;
+        state.paused = !state.paused;
+        pauseOverlay.classList.toggle('hidden', !state.paused);
+        if (!state.paused) lastFrameTime = performance.now();
+      }
+
+      btnPause.addEventListener('click', togglePause);
+      document.getElementById('btn-home').addEventListener('click', goHome);
+      document.getElementById('btn-resume').addEventListener('click', togglePause);
+      document.getElementById('btn-pause-restart').addEventListener('click', restartGame);
+      document.getElementById('btn-pause-home').addEventListener('click', goHome);
+
+      popUpgrade.addEventListener('click', upgradeSelectedTower);
+      popSell.addEventListener('click', sellSelectedTower);
+      popClose.addEventListener('click', closeTowerPopup);
+
+      function syncStagePickerUI() {
+        stagePicker.querySelectorAll('.stage-card').forEach((card) => {
+          const idx = Number(card.dataset.stage);
+          card.classList.toggle('selected', idx === currentStageIndex);
+        });
+      }
+
+      stagePicker.querySelectorAll('.stage-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          AudioSys.ensure();
+          AudioSys.playPlace();
+          const idx = Number(card.dataset.stage);
+          loadStage(idx);
+          state = createFreshState();
+          syncStagePickerUI();
+          updateHud();
+          renderTowerBar();
+        });
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        AudioSys.ensure();
+        AudioSys.playWaveStart();
+        startOverlay.classList.add('hidden');
+        state = createFreshState();
+        state.started = true;
+        updateHud();
+        renderTowerBar();
+        lastFrameTime = performance.now();
+        showToast(
+          `☕ ${currentStage.name} 오픈 준비!`,
+          '우드 타일에 장비를 배치하고 [웨이브 1 시작]을 눌러주세요!',
+          3400
+        );
+      });
+
+      btnNextStage.addEventListener('click', () => {
+        if (currentStageIndex < STAGES.length - 1) {
+          loadStage(currentStageIndex + 1);
+          syncStagePickerUI();
+          restartGame();
+        }
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', restartGame);
+      document.getElementById('btn-result-home').addEventListener('click', goHome);
+
+      function goHome() {
+        AudioSys.ensure();
+        AudioSys.playSell();
+        pauseOverlay.classList.add('hidden');
+        resultOverlay.classList.add('hidden');
+        waveToast.classList.add('hidden');
+        state = createFreshState();
+        cancelPlacement();
+        closeTowerPopup();
+        syncStagePickerUI();
+        updateHud();
+        renderTowerBar();
+        startOverlay.classList.remove('hidden');
+      }
+
+      function restartGame() {
+        AudioSys.ensure();
+        pauseOverlay.classList.add('hidden');
+        resultOverlay.classList.add('hidden');
+        startOverlay.classList.add('hidden');
+        state = createFreshState();
+        state.started = true;
+        cancelPlacement();
+        closeTowerPopup();
+        updateHud();
+        renderTowerBar();
+        lastFrameTime = performance.now();
+        showToast('☕ 새 점심 영업 시작!', '장비를 배치하고 웨이브를 시작해 보세요!', 2600);
+      }
+
+      // ============================================================
+      // 9. MAIN LOOP & BOOTSTRAP
+      // ============================================================
+      function loop(now) {
+        requestAnimationFrame(loop);
+        const rawDt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+        const dt = Math.min(Math.max(rawDt, 0), 0.05);
+
+        try {
+          if (state && state.started && !state.paused && !state.ended) {
+            // Sub-step cleanly at 2x speed so fast enemies never overshoot corners
+            const steps = state.speedMult;
+            for (let s = 0; s < steps; s++) {
+              if (!state.ended) update(dt);
+            }
+          }
+          if (state) render();
+        } catch (err) {
+          console.error('[CafeDefense] Loop error:', err);
+        }
+      }
+
+      // Init
+      state = createFreshState();
+      updateHud();
+      renderTowerBar();
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      lastFrameTime = performance.now();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미니 웹게임 아케이드 3종 🎮</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FDE8E8 50%, #EEF2FF 100%);
+      color: #1E293B;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .wrap {
+      width: min(980px, 100%);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #1E293B;
+      color: #FFF;
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(26px, 4.5vw, 40px);
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #0F172A;
+    }
+    .sub {
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+
+    /* Live Visitor Stats Bar */
+    .stats-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #1E293B;
+      border-radius: 16px;
+      padding: 8px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 0 rgba(30, 41, 59, 0.25);
+    }
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #334155;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 4px 11px;
+    }
+    .stat-chip strong {
+      color: #2563EB;
+      font-size: 14.5px;
+    }
+    .stat-chip.today strong {
+      color: #16A34A;
+    }
+    .stat-chip.plays strong {
+      color: #DB2777;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #FFFFFF;
+      border: 3px solid #1E293B;
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 7px 0 #1E293B;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 11px 0 #1E293B;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .emoji {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      border: 2.5px solid #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .c1 .emoji { background: #FFE4EC; }
+    .c2 .emoji { background: #F5E6D3; }
+    .c3 .emoji { background: #E2E8F0; }
+    .play-count-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+    .genre {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .desc {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #475569;
+      flex: 1;
+    }
+    .play-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2.5px solid #1E293B;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #1E293B;
+    }
+    .c1 .play-btn { background: #FF6B8B; }
+    .c2 .play-btn { background: #A1683A; }
+    .c3 .play-btn { background: #2563EB; }
+
+    /* Footer Hits.sh Daily Chart Link */
+    .footer-analytics {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #64748B;
+    }
+    .hits-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 700;
+    }
+    .hits-link img {
+      height: 22px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">HTML5 WEB GAMES COLLECTION</div>
+    <h1>🎮 미니 웹게임 아케이드 3종</h1>
+    <p class="sub">설치 없이 PC·모바일 브라우저에서 바로 플레이할 수 있는 단일 HTML 게임 모음입니다.</p>
+
+    <!-- Live Visitor & Play Statistics -->
+    <div class="stats-bar" aria-label="방문자 통계">
+      <div class="stat-chip today">🟢 오늘 방문 <strong id="stat-today">-</strong></div>
+      <div class="stat-chip">👥 누적 방문 <strong id="stat-total">-</strong></div>
+      <div class="stat-chip plays">🎮 총 플레이 <strong id="stat-plays">-</strong></div>
+    </div>
+
+    <div class="grid">
+      <a class="card c1" href="./bakery-survivors.html" data-game="bakery">
+        <div class="card-head">
+          <div class="emoji">🍰</div>
+          <span class="play-count-pill">플레이 <b id="cnt-bakery">-</b>회</span>
+        </div>
+        <div class="genre">2D 뱀서라이크 액션</div>
+        <div class="title">슈가 러시! 베이커리 서바이버즈</div>
+        <p class="desc">귀여운 케이크·빵 파티시에 3종과 6가지 진화 무기로 디저트 군단으로부터 5분간 살아남으세요!</p>
+        <div class="play-btn">게임 플레이 ▶</div>
+      </a>
+
+      <a class="card c2" href="./cafe-lunch-rush-defense.html" data-game="cafe">
+        <div class="card-head">
+          <div class="emoji">☕</div>
+          <span class="play-count-pill">플레이 <b id="cnt-cafe">-</b>회</span>
+        </div>
+        <div class="genre">타워 디펜스 · 2스테이지</div>
+        <div class="title">카페 점심 러시 디펜스</div>
+        <p class="desc">점심시간 몰려오는 직장인 손님들에게 에스프레소·제빙기·블렌더·디저트 버프로 커피를 서빙하세요!</p>
+        <div class="play-btn">게임 플레이 ▶</div>
+      </a>
+
+      <a class="card c3" href="./pressure-interview-card.html" data-game="interview">
+        <div class="card-head">
+          <div class="emoji">👔</div>
+          <span class="play-count-pill">플레이 <b id="cnt-interview">-</b>회</span>
+        </div>
+        <div class="genre">턴제 덱빌딩 카드 배틀</div>
+        <div class="title">압박 면접 살아남기</div>
+        <p class="desc">면접관의 압박 질문을 포커페이스로 버티고 설득 카드로 최종 합격 도장을 받아내세요!</p>
+        <div class="play-btn">게임 플레이 ▶</div>
+      </a>
+    </div>
+
+    <!-- Daily Trend Badge (Hits.sh) -->
+    <div class="footer-analytics">
+      <a id="hits-badge-link" class="hits-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+        <img id="hits-badge-img" alt="오늘/전체 방문자 그래프" />
+        <span>📈 클릭해 일별 방문 그래프 보기</span>
+      </a>
+      <span id="stats-note">실시간 방문자·플레이 통계가 자동 집계됩니다.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const NAMESPACE = 'drogbaobba-minigame-arcade';
+      const API_BASE = 'https://api.counterapi.dev/v1/' + NAMESPACE;
+
+      // KST (UTC+9) date key for "Today" counter
+      function getKstDateKey() {
+        const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        const y = now.getUTCFullYear();
+        const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(now.getUTCDate()).padStart(2, '0');
+        return `today-${y}${m}${d}`;
+      }
+
+      const isLocal =
+        location.protocol === 'file:' ||
+        location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1';
+
+      const todayKey = getKstDateKey();
+      const elToday = document.getElementById('stat-today');
+      const elTotal = document.getElementById('stat-total');
+      const elPlays = document.getElementById('stat-plays');
+      const elNote = document.getElementById('stats-note');
+
+      const gameEls = {
+        bakery: document.getElementById('cnt-bakery'),
+        cafe: document.getElementById('cnt-cafe'),
+        interview: document.getElementById('cnt-interview'),
+      };
+
+      const gameCounts = { bakery: 0, cafe: 0, interview: 0 };
+
+      function fmt(n) {
+        return typeof n === 'number' && !Number.isNaN(n) ? n.toLocaleString('ko-KR') : '0';
+      }
+
+      function updateTotalPlays() {
+        const sum = gameCounts.bakery + gameCounts.cafe + gameCounts.interview;
+        elPlays.textContent = fmt(sum);
+      }
+
+      async function fetchCount(key, increment) {
+        const url = `${API_BASE}/${key}${increment ? '/up' : ''}`;
+        const res = await fetch(url, { mode: 'cors', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        return Number(data.count || 0);
+      }
+
+      // 1. Setup Hits.sh daily trend badge on live HTTPS host
+      if (!isLocal && location.hostname) {
+        const cleanPath = (location.host + location.pathname).replace(/\/index\.html$/i, '/');
+        const hitsLink = document.getElementById('hits-badge-link');
+        const hitsImg = document.getElementById('hits-badge-img');
+        hitsLink.href = `https://hits.sh/${cleanPath}`;
+        hitsImg.src = `https://hits.sh/${cleanPath}.svg?view=today-total&style=for-the-badge&label=VISITORS&color=2563eb&labelColor=1e293b`;
+        hitsLink.style.display = 'inline-flex';
+      } else {
+        elNote.textContent = '로컬 미리보기 모드 (GitHub Pages 온라인 주소에 올리면 실시간 방문자 집계가 활성화됩니다)';
+      }
+
+      // 2. Load & increment Visitor Counts (deduplicated per browser session)
+      async function initStats() {
+        const sessionFlag = 'arcade_visited_' + todayKey;
+        const shouldIncrement = !isLocal && !sessionStorage.getItem(sessionFlag);
+
+        try {
+          const [todayCnt, totalCnt] = await Promise.all([
+            fetchCount(todayKey, shouldIncrement).catch(() => 0),
+            fetchCount('total-visits', shouldIncrement).catch(() => 0),
+          ]);
+          if (shouldIncrement) sessionStorage.setItem(sessionFlag, '1');
+          elToday.textContent = fmt(todayCnt);
+          elTotal.textContent = fmt(totalCnt);
+        } catch (_) {
+          elToday.textContent = '-';
+          elTotal.textContent = '-';
+        }
+
+        // Load per-game play counts
+        const keys = ['bakery', 'cafe', 'interview'];
+        await Promise.all(
+          keys.map(async (g) => {
+            try {
+              const cnt = await fetchCount('play-' + g, false);
+              gameCounts[g] = cnt;
+              gameEls[g].textContent = fmt(cnt);
+            } catch (_) {
+              gameCounts[g] = 0;
+              gameEls[g].textContent = '0';
+            }
+          })
+        );
+        updateTotalPlays();
+      }
+
+      // 3. Track game card clicks reliably before navigating (CounterAPI /up uses GET)
+      document.querySelectorAll('.card[data-game]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const g = card.dataset.game;
+          if (!g || isLocal) return;
+          const url = `${API_BASE}/play-${g}/up`;
+          fetch(url, { method: 'GET', mode: 'cors', keepalive: true }).catch(() => {});
+        });
+      });
+
+      initStats();
+    })();
+  </script>
+</body>
+</html>
